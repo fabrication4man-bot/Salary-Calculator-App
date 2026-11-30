@@ -993,19 +993,21 @@ let gccHolidayCache={};
 try{gccHolidayCache=JSON.parse(localStorage.getItem(gccHolidayCacheKey)||'{}')||{};}catch(e){gccHolidayCache={};}
 let gccRefreshInProgress=false;
 const gccFixedHolidayRules={
-  Kuwait:[['02-25','National Day'],['02-26','Liberation Day']],
+  Kuwait:[['01-01','New Year'],['02-25','National Day'],['02-26','Liberation Day']],
   'Saudi Arabia':[['02-22','Founding Day'],['09-23','Saudi National Day']],
-  'United Arab Emirates':[['12-02','Eid Al Etihad / National Day'],['12-03','Eid Al Etihad holiday']],
+  'United Arab Emirates':[['01-01','New Year'],['12-02','Eid Al Etihad / National Day'],['12-03','Eid Al Etihad holiday']],
   Qatar:[['12-18','Qatar National Day']],
-  Oman:[['11-20','Oman National Day']],
-  Bahrain:[['12-16','Bahrain National Day'],['12-17','National Day Holiday']]
+  Oman:[['01-11','Sultan’s Accession Day'],['11-20','Oman National Day'],['11-21','Oman National Day holiday']],
+  Bahrain:[['01-01','New Year'],['05-01','Labour Day'],['12-16','Bahrain National Day'],['12-17','National Day / Accession Day']]
 };
+// Fallback dates are only used when live country data is missing a date.
+// Islamic dates are estimates and must yield to the live country calendar.
 const gccIslamicEstimates={
-  2026:[['2026-03-20','Eid al-Fitr (estimated)'],['2026-05-27','Eid al-Adha (estimated)'],['2026-06-16','Islamic New Year (estimated)'],['2026-08-25','Prophet’s Birthday (estimated)']],
-  2027:[['2027-03-10','Eid al-Fitr (estimated)'],['2027-05-17','Eid al-Adha (estimated)'],['2027-06-06','Islamic New Year (estimated)'],['2027-08-15','Prophet’s Birthday (estimated)']],
-  2028:[['2028-02-27','Eid al-Fitr (estimated)'],['2028-05-06','Eid al-Adha (estimated)'],['2028-05-25','Islamic New Year (estimated)'],['2028-08-04','Prophet’s Birthday (estimated)']],
-  2029:[['2029-02-15','Eid al-Fitr (estimated)'],['2029-04-25','Eid al-Adha (estimated)'],['2029-05-14','Islamic New Year (estimated)'],['2029-07-24','Prophet’s Birthday (estimated)']],
-  2030:[['2030-02-05','Eid al-Fitr (estimated)'],['2030-04-14','Eid al-Adha (estimated)'],['2030-05-04','Islamic New Year (estimated)'],['2030-07-13','Prophet’s Birthday (estimated)']]
+  2026:[['2026-02-16','Isra and Mi’raj (estimated)'],['2026-03-20','Eid al-Fitr (estimated)'],['2026-05-27','Eid al-Adha (estimated)'],['2026-06-16','Islamic New Year (estimated)'],['2026-08-25','Prophet’s Birthday (estimated)'],['2026-12-16','Isra and Mi’raj (estimated)']],
+  2027:[['2027-01-05','Isra and Mi’raj (estimated)'],['2027-03-10','Eid al-Fitr (estimated)'],['2027-05-16','Arafat Day (estimated)'],['2027-05-17','Eid al-Adha (estimated)'],['2027-06-06','Islamic New Year (estimated)'],['2027-08-15','Prophet’s Birthday (estimated)'],['2027-12-26','Isra and Mi’raj (estimated)']],
+  2028:[['2028-02-05','Isra and Mi’raj (estimated)'],['2028-02-27','Eid al-Fitr (estimated)'],['2028-05-05','Arafat Day (estimated)'],['2028-05-06','Eid al-Adha (estimated)'],['2028-05-25','Islamic New Year (estimated)'],['2028-08-04','Prophet’s Birthday (estimated)'],['2028-12-15','Isra and Mi’raj (estimated)']],
+  2029:[['2029-01-25','Isra and Mi’raj (estimated)'],['2029-02-15','Eid al-Fitr (estimated)'],['2029-04-24','Arafat Day (estimated)'],['2029-04-25','Eid al-Adha (estimated)'],['2029-05-14','Islamic New Year (estimated)'],['2029-07-24','Prophet’s Birthday (estimated)'],['2029-12-05','Isra and Mi’raj (estimated)']],
+  2030:[['2030-01-15','Isra and Mi’raj (estimated)'],['2030-02-05','Eid al-Fitr (estimated)'],['2030-04-13','Arafat Day (estimated)'],['2030-04-14','Eid al-Adha (estimated)'],['2030-05-04','Islamic New Year (estimated)'],['2030-07-13','Prophet’s Birthday (estimated)'],['2030-11-25','Isra and Mi’raj (estimated)']]
 };
 function getSelectedGccCountry(){return gccCountryByCurrency[cfg.currency]||'Kuwait';}
 function gccCacheKey(country,year){return (gccIsoByCurrency[cfg.currency]||'KW')+'-'+year;}
@@ -1055,15 +1057,17 @@ async function refreshGccHolidays(force){
 }
 function getGccHolidayForDate(dateKey){
   const country=getSelectedGccCountry(),parts=dateKey.split('-'),year=Number(parts[0]),monthDay=parts[1].padStart(2,'0')+'-'+parts[2].padStart(2,'0');
+  // Live country-specific data always wins.
   const live=getCachedGccHolidays(country,year).find(h=>h.date===dateKey);
   if(live)return {name:live.name,estimated:live.estimated,source:'live'};
-  // If a live dataset exists for this country/year, trust it as the full year rather than mixing in stale rules.
-  const code=gccIsoByCurrency[cfg.currency]||'KW';
-  if(gccHolidayCache[code+'-'+year]?.holidays?.length)return null;
+  // If the live feed is incomplete, supplement it with safe built-in country rules.
   const fixed=(gccFixedHolidayRules[country]||[]).find(h=>h[0]===monthDay);
   if(fixed)return {name:fixed[1],estimated:false,source:'built-in'};
   const islamic=(gccIslamicEstimates[year]||[]).find(h=>h[0]===dateKey);
-  if(islamic)return {name:islamic[1],estimated:true,source:'built-in estimate'};
+  if(islamic){
+    // These are only fallback estimates. An official/live date replaces them automatically.
+    return {name:islamic[1],estimated:true,source:'built-in estimate'};
+  }
   return null;
 }
 
