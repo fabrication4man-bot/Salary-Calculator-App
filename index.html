@@ -295,8 +295,10 @@ body.app-home-mode{background:#edf4fc}
     <div class="salary-overview">
       <button type="button" class="net-salary-card" onclick="openMonthFromDashboard()"><span class="overview-label">NET SALARY</span><strong id="dashSalaryValue">0.000 KWD</strong><small id="dashSalaryMonth">Current month • View breakdown</small></button>
       <div class="attendance-overview">
-        <div><b id="dashPresentCount">0</b><small>Present</small></div><div><b id="dashOtHours">0.0</b><small>OT (Hrs)</small></div>
-        <div><b id="dashSickDays">0</b><small>Sick Leave</small></div><div><b id="dashAbsentCount">0</b><small>Absent</small></div>
+        <div><b id="dashPresentCount">0</b><small>Present</small></div><div><b id="dashSickDays">0</b><small>Sick Leave</small></div>
+        <div><b id="dashAbsentCount">0</b><small>Absent</small></div><div><b id="dashOtHours">0.0</b><small>Total OT (Hrs)</small></div>
+        <div><b id="dashNormalOtHours">0.0</b><small>Normal OT (1.25x)</small></div><div><b id="dashFridayOtHours">0.0</b><small>Friday Duty (1.50x)</small></div>
+        <div><b id="dashHolidayOtHours">0.0</b><small>Holiday Duty (2.00x)</small></div>
       </div>
     </div>
     <div class="new-dash-grid">
@@ -1558,17 +1560,23 @@ function updateDashboardOverview(){
   put('dashSalaryValue',salary?.innerText||('0.000 '+cur));
   put('dashSalaryMonth',new Date(y,m,1).toLocaleString('en-US',{month:'long',year:'numeric'})+' • View breakdown');
   put('dashCurrency',cur);
-  let present=0,absent=0,sick=0,ot=0;
+  let present=0,absent=0,sick=0,normalOT=0,fridayOT=0,holidayOT=0;
   const days=new Date(y,m+1,0).getDate();
   for(let d=1;d<=days;d++){
     const key=String(y)+'-'+String(m+1)+'-'+String(d);
     const r=db[key]||{status:defSt(y,m,d),hours:0};
+    const hours=Number(r.hours)||0;
     if(r.status==='present'||r.status==='holiday')present++;
     else if(r.status==='absent')absent++;
     else if(r.status==='sick')sick++;
-    if(r.status==='present'||r.status==='friday'||r.status==='holiday')ot+=Number(r.hours)||0;
+    if(r.status==='present')normalOT+=hours;
+    else if(r.status==='friday')fridayOT+=hours;
+    else if(r.status==='holiday')holidayOT+=hours;
   }
-  put('dashPresentCount',String(present));put('dashAbsentCount',String(absent));put('dashSickDays',String(sick));put('dashOtHours',ot.toFixed(1));
+  const totalOT=normalOT+fridayOT+holidayOT;
+  put('dashPresentCount',String(present));put('dashAbsentCount',String(absent));put('dashSickDays',String(sick));
+  put('dashOtHours',totalOT.toFixed(1));put('dashNormalOtHours',normalOT.toFixed(1));
+  put('dashFridayOtHours',fridayOT.toFixed(1));put('dashHolidayOtHours',holidayOT.toFixed(1));
 }
 function monthKey(y,m){return y+'-'+(m+1);}
 function getAvailableMonths(){
