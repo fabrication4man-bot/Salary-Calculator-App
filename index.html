@@ -284,7 +284,7 @@ body.app-home-mode{background:#edf4fc}
 <section class="individual-dashboard redesigned-dashboard" id="individualDashboard" style="display:none">
   <header class="new-dash-header">
     <div class="new-dash-brand"><span class="hardhat">⛑️</span><div><h1>Gulf Salary Calculator</h1><p>Work • Attendance • Salary</p></div></div>
-    <div class="new-dash-header-actions"><button type="button" aria-label="Share App" title="Share App" onclick="openSharePanel()">↗</button><button type="button" aria-label="Instagram" title="Instagram" onclick="window.open(&quot;https://www.instagram.com/adhurivaani/&quot;,&quot;_blank&quot;,&quot;noopener&quot;)">◎</button><button type="button" aria-label="Backup" onclick="openBackupCenter()">♧</button><button type="button" aria-label="Basic Details" onclick="openBasicDetails()">⚙</button></div>
+    <div class="new-dash-header-actions"><button type="button" aria-label="Backup" onclick="openBackupCenter()">♧</button><button type="button" aria-label="Basic Details" onclick="openBasicDetails()">⚙</button></div>
   </header>
   <div class="new-dash-content">
     <button type="button" class="new-profile" onclick="openBasicDetails()">
@@ -313,7 +313,7 @@ body.app-home-mode{background:#edf4fc}
       <button type="button" onclick="openMonthFromDashboard()">▦<small>Calendar</small></button>
       <button type="button" onclick="openMonthFromDashboard()">▥<small>Reports</small></button>
       <button type="button" onclick="openAppMode('team')">♧<small>Team</small></button>
-      <button type="button" onclick="openBackupCenter()">☰<small>More</small></button>
+      <button type="button" onclick="openMoreMenu()">☰<small>More</small></button>
     </div>
   </div>
 </section>
@@ -553,6 +553,19 @@ body.app-home-mode{background:#edf4fc}
   <div class="mact"><button class="bcan" onclick="closeM()">Cancel</button><button class="bsave" onclick="saveDay()">Save Entry</button></div>
 </div></div>
 <!-- Share App / QR modal -->
+<div class="profile-modal-bg" id="moreMenuModal" onclick="if(event.target===this)closeMoreMenu()">
+  <div class="profile-modal" style="max-width:430px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 style="margin:0;color:#0b1f42;font-size:1.05rem">☰ More</h2><button type="button" onclick="closeMoreMenu()" aria-label="Close">✕</button></div>
+    <p style="margin:6px 0 12px;color:#64748b;font-size:.8rem">App sharing, social profile and data tools</p>
+    <div class="backup-modal-actions">
+      <button type="button" style="background:#1d4ed8;color:#fff" onclick="closeMoreMenu();openSharePanel()">↗ Share App / QR Code</button>
+      <button type="button" style="background:#be185d;color:#fff" onclick="window.open('https://www.instagram.com/adhurivaani/','_blank','noopener')">◎ Instagram · @adhurivaani</button>
+      <button type="button" style="background:#475569;color:#fff" onclick="closeMoreMenu();openBackupCenter()">♧ Backup &amp; Restore</button>
+      <button type="button" style="background:#0b1f42;color:#fff" onclick="closeMoreMenu();downloadAppApk()">⬇ Download Android APK</button>
+    </div>
+    <button type="button" style="margin-top:12px;width:100%" onclick="closeMoreMenu()">Close</button>
+  </div>
+</div>
 <div class="share-modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle" onclick="if(event.target===this)closeSharePanel()">
   <div class="share-panel">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 class="share-title" id="shareTitle">Share Gulf Duty &amp; Salary Pro</h2><button class="share-action" type="button" onclick="closeSharePanel()" aria-label="Close">✕</button></div>
@@ -740,6 +753,8 @@ window.installGulfApp=async function(){
 const APP_BROWSER_URL = 'https://fabrication4man-bot.github.io/Salary-Calculator-App/';
 const APP_APK_URL = 'https://github.com/fabrication4man-bot/Salary-Calculator-App/releases/download/v1.0.0/Gulf.Salary.apk';
 let appQrReady = false;
+function openMoreMenu(){const m=document.getElementById('moreMenuModal');if(m)m.style.display='flex';}
+function closeMoreMenu(){const m=document.getElementById('moreMenuModal');if(m)m.style.display='none';}
 function openSharePanel(){
   document.getElementById('shareModal').style.display='flex';
   renderAppQr();
