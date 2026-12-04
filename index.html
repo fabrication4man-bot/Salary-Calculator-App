@@ -1610,6 +1610,8 @@ function openMonthDetail(year,month,push=true){
 }
 function closeMonthDetail(){document.body.classList.remove('month-detail-mode','leave-mode');openIndividualDashboard(false);history.replaceState({gulfMode:'individual'},'',location.href.split('#')[0]+'#individual');}
 function openAllWorkNotes(push=true){
+  appMode='notes';
+  document.body.classList.remove('app-home-mode','app-team-mode','month-detail-mode','leave-mode','individual-mode');
   document.getElementById('individualDashboard').style.display='none';document.getElementById('monthDetail').style.display='none';document.getElementById('notesDashboard').style.display='block';renderAllWorkNotes();
   if(push)history.pushState({gulfMode:'notes'},'',location.href.split('#')[0]+'#notes');window.scrollTo(0,0);
 }
@@ -1698,7 +1700,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(route==='#team'){openAppMode('team',false);return;}
   if(route==='#notes'){openAllWorkNotes(false);return;}
   if(route==='#leave'){openLeaveDashboard(false);return;}
-  const monthMatch=route.match(/^#month-(\\d{4})-(\\d{1,2})$/);
+  const monthMatch=route.match(/^#month-(\d{4})-(\d{1,2})$/);
   if(monthMatch){const year=Number(monthMatch[1]),month=Number(monthMatch[2])-1;if(month>=0&&month<=11){openMonthDetail(year,month,false);return;}}
   openIndividualDashboard(false);
 });
