@@ -1192,7 +1192,7 @@ function saveDay(){
 render();
 loadFxRate();
 if(typeof refreshGccHolidays==='function')refreshGccHolidays(false);
-window.addEventListener('online',()=>refreshGccHolidays(true));
+window.addEventListener('online',()=>{refreshGccHolidays(true);loadFxRate();});
 setInterval(()=>refreshGccHolidays(false),12*60*60*1000);
 if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.log('Offline cache setup failed', err))); }
 
@@ -1603,6 +1603,8 @@ function openMonthDetail(year,month,push=true){
   const label=new Date(year,month,1).toLocaleString('en-US',{month:'long',year:'numeric'});
   document.getElementById('monthDetailTitle').innerText=label;
   document.getElementById('individualDashboard').style.display='none';
+  document.getElementById('teamView').style.display='none';
+  document.getElementById('appModeBar').style.display='none';
   document.getElementById('notesDashboard').style.display='none';
   document.getElementById('monthDetail').style.display='block';
   const wrap=document.querySelector('body>.wrap');
