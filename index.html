@@ -491,6 +491,7 @@ body.app-home-mode{background:#edf4fc}
     <div class="currency-rate-card" id="currencyRateCard">
       <div class="sec-hdr" style="margin-bottom:6px"><span class="sec-title">💱 Currency Calculator & Exchange Rate</span></div>
       <div class="tot" style="margin-top:0;background:#fff;border-color:#cbd5e1;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><span>Convert Net Salary To:</span><select id="targetCurrencyInp" aria-label="Convert salary to currency" onchange="saveTargetCurrency()" style="max-width:150px;padding:7px;border:1px solid #93c5fd;border-radius:8px;background:#fff;color:#1d4ed8;font-weight:800"><option value="INR">INR — Indian Rupee</option></select><b id="rNetInr" style="color:#1d4ed8">Loading…</b></div>
+      <button type="button" onclick="retryFxRate()" style="margin:6px 0;padding:7px 12px;border:1px solid #93c5fd;border-radius:8px;background:#fff;color:#1d4ed8;font-weight:700">↻ Refresh Rates</button>
       <div class="currency-rate-value" id="currencyRateValue">1 KWD = — INR</div>
       <div class="currency-rate-updated" id="currencyRateUpdated">Rate updated: loading…<br>Provider daily rate. Bank/remittance rates may differ.</div>
     </div>
@@ -1239,6 +1240,7 @@ async function loadFxRate(){
     const endpoints=[
       {url:'https://open.er-api.com/v6/latest/'+encodeURIComponent(cur),parse:j=>j&&j.rates},
       {url:'https://api.exchangerate-api.com/v4/latest/'+encodeURIComponent(cur),parse:j=>j&&j.rates},
+      {url:'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/'+encodeURIComponent(cur.toLowerCase())+'.json',parse:j=>j&&j[cur.toLowerCase()]},
       {url:'https://latest.currency-api.pages.dev/v1/currencies/'+encodeURIComponent(cur.toLowerCase())+'.json',parse:j=>j&&j[cur.toLowerCase()]}
     ];
     for(const endpoint of endpoints){
