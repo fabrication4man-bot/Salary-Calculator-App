@@ -1692,7 +1692,16 @@ window.addEventListener('popstate',function(){
   if(appMode==='month'){openIndividualDashboard(false);return;}
   if(appMode!=='home')showAppHome(true);
 });
-document.addEventListener('DOMContentLoaded',()=>{loadAppProfile();if(location.hash==='#team')openAppMode('team',false);else openIndividualDashboard(false);});
+document.addEventListener('DOMContentLoaded',()=>{
+  loadAppProfile();
+  const route=location.hash||'';
+  if(route==='#team'){openAppMode('team',false);return;}
+  if(route==='#notes'){openAllWorkNotes(false);return;}
+  if(route==='#leave'){openLeaveDashboard(false);return;}
+  const monthMatch=route.match(/^#month-(\\d{4})-(\\d{1,2})$/);
+  if(monthMatch){const year=Number(monthMatch[1]),month=Number(monthMatch[2])-1;if(month>=0&&month<=11){openMonthDetail(year,month,false);return;}}
+  openIndividualDashboard(false);
+});
 
 </script>
 </body>
