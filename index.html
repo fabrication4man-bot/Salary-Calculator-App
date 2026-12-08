@@ -1250,14 +1250,28 @@ async function loadFxRate(){
   const cur=cfg.currency||'KWD';
   const rateEl=document.getElementById('fxRate'), updEl=document.getElementById('fxUpdated');
   const calcRateValue=document.getElementById('currencyRateValue'),calcUpdated=document.getElementById('currencyRateUpdated');
-  if(rateEl)rateEl.innerText='Fetching latest '+cur+' rates…';
-  if(updEl)updEl.innerText='Loading currency rates for the selected salary currency.';
-  if(calcRateValue)calcRateValue.innerText='1 '+cur+' = — INR';
-  if(calcUpdated)calcUpdated.innerText='Rate updated: loading…\nProvider daily rate. Bank/remittance rates may differ.';
-  
   const netInrEl=document.getElementById('rNetInr');
-  if(netInrEl)netInrEl.innerText='Loading rate…';
-  if(updEl)updEl.innerText='Loading currency rates for the selected salary currency.';
+  let cached=null, cacheShown=false;
+  try{cached=JSON.parse(localStorage.getItem(fxCacheKey)||'null');}catch(e){}
+  // Show the last saved rate immediately; network refresh runs in the background.
+  if(cached&&cached.currency===cur&&cached.rates&&Number.isFinite(Number(cached.rates.INR))&&Number(cached.rates.INR)>0){
+    fxRatesByCode=cached.rates;fxRate=Number(cached.rates.INR);fxUpdatedAt=cached.updated||'Saved rate';
+    populateTargetCurrencies(fxRatesByCode);cacheShown=true;
+    if(rateEl)rateEl.innerText='1 '+cur+' = ₹ '+fxRate.toLocaleString('en-IN',{maximumFractionDigits:4})+' (saved rate)';
+    if(updEl)updEl.innerText='Showing saved rate from '+fxUpdatedAt+' while checking for updates.';
+    const target=document.getElementById('targetCurrencyInp')?.value||'INR';
+    const targetRate=Number(fxRatesByCode[target]);
+    if(calcRateValue)calcRateValue.innerText='1 '+cur+' = '+(Number.isFinite(targetRate)?targetRate.toLocaleString('en-US',{maximumFractionDigits:4}):'—')+' '+target;
+    if(calcUpdated)calcUpdated.innerText='Rate updated: '+fxUpdatedAt+' (saved rate)\nProvider daily rate. Bank/remittance rates may differ.';
+    if(netInrEl)netInrEl.innerText='Using saved rate…';
+    render();
+  }else{
+    if(rateEl)rateEl.innerText='Fetching latest '+cur+' rates…';
+    if(updEl)updEl.innerText='Loading currency rates for the selected salary currency.';
+    if(calcRateValue)calcRateValue.innerText='1 '+cur+' = — INR';
+    if(calcUpdated)calcUpdated.innerText='Rate updated: loading…\nProvider daily rate. Bank/remittance rates may differ.';
+    if(netInrEl)netInrEl.innerText='Loading rate…';
+  }
   try{
     let data=null, lastErr=null;
     const endpoints=[
@@ -1269,13 +1283,11 @@ async function loadFxRate(){
     for(const endpoint of endpoints){
       let timer;
       try{
-        const ctl=new AbortController();
-        timer=setTimeout(()=>ctl.abort(),15000);
+        const ctl=new AbortController();timer=setTimeout(()=>ctl.abort(),15000);
         const response=await fetch(endpoint.url,{cache:'no-store',mode:'cors',signal:ctl.signal});
         if(!response.ok)throw new Error('HTTP '+response.status);
-        const json=await response.json();
-        const rates=endpoint.parse(json);
-        if(rates&&Number.isFinite(Number(rates.INR||rates.inr))){
+        const json=await response.json(),rates=endpoint.parse(json);
+        if(rates&&Number.isFinite(Number(rates.INR||rates.inr))&&Number(rates.INR||rates.inr)>0){
           data={rates:Object.fromEntries(Object.entries(rates).map(([k,v])=>[k.toUpperCase(),Number(v)])),time_last_update_utc:json.time_last_update_utc||json.date||'Latest available'};
           break;
         }
@@ -1283,28 +1295,21 @@ async function loadFxRate(){
       }catch(e){lastErr=e;}
       finally{if(timer)clearTimeout(timer);}
     }
-    if(!data)throw (lastErr||new Error('Rate service unavailable'));
+    if(!data)throw(lastErr||new Error('Rate service unavailable'));
     fxRatesByCode=data.rates;fxRate=Number(data.rates.INR);
-    fxUpdatedAt=data.time_last_update_utc||data.time_last_update||'Latest available';
-    try{localStorage.setItem(fxCacheKey,JSON.stringify({currency:cur,rates:fxRatesByCode,rate:fxRate,updated:fxUpdatedAt,ts:Date.now()}));}catch(e){}
+    fxUpdatedAt=data.time_last_update_utc||'Latest available';
+    const cacheValue={currency:cur,rates:fxRatesByCode,rate:fxRate,updated:fxUpdatedAt,ts:Date.now()};
+    try{localStorage.setItem(fxCacheKey,JSON.stringify(cacheValue));}catch(e){}
     populateTargetCurrencies(fxRatesByCode);
     if(rateEl)rateEl.innerText='1 '+cur+' = ₹ '+fxRate.toLocaleString('en-IN',{maximumFractionDigits:4});
     if(updEl)updEl.innerText='Rates updated: '+fxUpdatedAt+' (provider daily rates; bank/remittance rates may differ).';
-    const target=document.getElementById('targetCurrencyInp')?.value||'INR';
-    const targetRate=Number(fxRatesByCode[target]);
-    const targetName=target;
-    if(calcRateValue)calcRateValue.innerText='1 '+cur+' = '+(Number.isFinite(targetRate)?targetRate.toLocaleString('en-US',{maximumFractionDigits:4}):'—')+' '+targetName;
+    const target=document.getElementById('targetCurrencyInp')?.value||'INR',targetRate=Number(fxRatesByCode[target]);
+    if(calcRateValue)calcRateValue.innerText='1 '+cur+' = '+(Number.isFinite(targetRate)?targetRate.toLocaleString('en-US',{maximumFractionDigits:4}):'—')+' '+target;
     if(calcUpdated)calcUpdated.innerText='Rate updated: '+fxUpdatedAt+'\nProvider daily rate. Bank/remittance rates may differ.';
     render();
   }catch(err){
-    let cached=null;try{cached=JSON.parse(localStorage.getItem(fxCacheKey)||'null')}catch(e){}
-    if(cached&&cached.currency===cur&&cached.rates&&Number.isFinite(Number(cached.rates.INR))){
-      fxRatesByCode=cached.rates;fxRate=Number(cached.rates.INR);fxUpdatedAt=cached.updated||'Saved rate';populateTargetCurrencies(fxRatesByCode);
-      if(rateEl)rateEl.innerText='1 '+cur+' = ₹ '+fxRate.toLocaleString('en-IN',{maximumFractionDigits:4})+' (saved rate)';
-      if(updEl)updEl.innerText='Internet rate could not be refreshed. Showing saved rates from '+fxUpdatedAt+'.';
-      const target=document.getElementById('targetCurrencyInp')?.value||'INR';
-      const targetRate=Number(fxRatesByCode[target]);
-      if(calcRateValue)calcRateValue.innerText='1 '+cur+' = '+(Number.isFinite(targetRate)?targetRate.toLocaleString('en-US',{maximumFractionDigits:4}):'—')+' '+target;
+    if(cacheShown){
+      if(updEl)updEl.innerText='Internet rate could not be refreshed. Continuing with the saved rate from '+fxUpdatedAt+'.';
       if(calcUpdated)calcUpdated.innerText='Rate updated: '+fxUpdatedAt+' (saved rate)\nProvider daily rate. Bank/remittance rates may differ.';
       render();
     }else{
@@ -1313,7 +1318,7 @@ async function loadFxRate(){
       if(updEl)updEl.innerText='Live exchange rate is temporarily unavailable. Check internet access and tap Refresh Rates to try again.';
       if(calcRateValue)calcRateValue.innerText='1 '+cur+' = — INR';
       if(calcUpdated)calcUpdated.innerText='Rate updated: unavailable\nProvider daily rate. Bank/remittance rates may differ.';
-      document.getElementById('rNetInr').innerText='Rate unavailable';
+      if(netInrEl)netInrEl.innerText='Rate unavailable';
     }
   }
 }
