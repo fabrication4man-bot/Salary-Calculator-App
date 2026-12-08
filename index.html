@@ -1260,6 +1260,18 @@ function updateInrDisplay(net){
       }
     }catch(e){}
   }
+  if(Number.isFinite(rate)&&rate>0){
+    const cur=cfg.currency||'KWD';
+    const inrRate=Number(fxRatesByCode.INR);
+    const rateEl=document.getElementById('fxRate');
+    const updEl=document.getElementById('fxUpdated');
+    const calcRateValue=document.getElementById('currencyRateValue');
+    const calcUpdated=document.getElementById('currencyRateUpdated');
+    if(rateEl&&Number.isFinite(inrRate)&&inrRate>0)rateEl.innerText='1 '+cur+' = ₹ '+inrRate.toLocaleString('en-IN',{maximumFractionDigits:4});
+    if(updEl)updEl.innerText='Saved CBK reference rate · '+(fxUpdatedAt||'last successful update')+'; checking for the latest rate.';
+    if(calcRateValue)calcRateValue.innerText='1 '+cur+' = '+rate.toLocaleString('en-US',{maximumFractionDigits:4})+' '+target;
+    if(calcUpdated)calcUpdated.innerText='Last saved CBK reference rate: '+(fxUpdatedAt||'date unavailable')+'\\nDaily reference rate; Google market and bank/remittance rates may differ.';
+  }
   if(Number.isFinite(net)&&Number.isFinite(rate)&&rate>0){
     try{out.innerText=new Intl.NumberFormat('en-US',{style:'currency',currency:target,maximumFractionDigits:2}).format(net*rate);}
     catch(e){out.innerText=(net*rate).toFixed(2)+' '+target;}
