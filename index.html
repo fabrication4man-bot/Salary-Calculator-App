@@ -1249,6 +1249,8 @@ function updateInrDisplay(net){
   }else out.innerText='Rate unavailable';
 }
 async function loadFxRate(){
+  if(fxLoading)return;
+  fxLoading=true;
   const requestId=++fxRequestId;
   const cur=cfg.currency||'KWD';
   const rateEl=document.getElementById('fxRate'),updEl=document.getElementById('fxUpdated');
@@ -1266,6 +1268,16 @@ async function loadFxRate(){
     if(calcRateValue)calcRateValue.innerText='1 '+cur+' = '+(Number.isFinite(targetRate)?targetRate.toLocaleString('en-US',{maximumFractionDigits:4}):'—')+' '+target;
     if(calcUpdated)calcUpdated.innerText='Rate updated: '+fxUpdatedAt+' (saved rate)\nProvider daily rate. Bank/remittance rates may differ.';
     if(netInrEl)netInrEl.innerText='Using saved rate…';
+    render();
+  }else if(fxLastGoodCurrency===cur&&fxRatesByCode&&Number(fxRatesByCode.INR)>0){
+    // Keep the last good in-memory rate visible while retrying.
+    fxRate=Number(fxRatesByCode.INR);fxUpdatedAt=fxLastGoodAt||fxUpdatedAt;cacheShown=true;
+    populateTargetCurrencies(fxRatesByCode);
+    if(rateEl)rateEl.innerText='1 '+cur+' = ₹ '+fxRate.toLocaleString('en-IN',{maximumFractionDigits:4})+' (last successful rate)';
+    if(updEl)updEl.innerText='Keeping the last successful rate while checking for updates.';
+    const target=document.getElementById('targetCurrencyInp')?.value||'INR',targetRate=Number(fxRatesByCode[target]);
+    if(calcRateValue)calcRateValue.innerText='1 '+cur+' = '+(Number.isFinite(targetRate)?targetRate.toLocaleString('en-US',{maximumFractionDigits:4}):'—')+' '+target;
+    if(calcUpdated)calcUpdated.innerText='Rate updated: '+fxUpdatedAt+' (last successful rate)\nProvider daily rate. Bank/remittance rates may differ.';
     render();
   }else{
     if(rateEl)rateEl.innerText='Fetching latest '+cur+' rates…';
@@ -1305,7 +1317,9 @@ async function loadFxRate(){
     if(calcRateValue)calcRateValue.innerText='1 '+cur+' = '+(Number.isFinite(targetRate)?targetRate.toLocaleString('en-US',{maximumFractionDigits:4}):'—')+' '+target;
     if(calcUpdated)calcUpdated.innerText='Rate updated: '+fxUpdatedAt+'\nProvider daily rate. Bank/remittance rates may differ.';
     render();
+    fxLoading=false;
   }catch(err){
+    fxLoading=false;
     if(requestId!==fxRequestId)return;
     if(cacheShown){
       if(updEl)updEl.innerText='Live refresh failed. Continuing with saved rate from '+fxUpdatedAt+'.';
