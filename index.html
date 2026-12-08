@@ -240,8 +240,9 @@ body.app-home-mode{background:#edf4fc}
 .tile-blue{background:#e9f3ff}.tile-green{background:#e8f8ef}.tile-gold{background:#fff5df}.tile-purple{background:#f1edff}.tile-red{background:#fff0f1}.tile-cyan{background:#e7f8fc}
 .tile-blue>span{color:#1680d8}.tile-green>span{color:#16a34a}.tile-gold>span{color:#e69a08}.tile-purple>span{color:#7446c8}.tile-red>span{color:#dc4652}.tile-cyan>span{color:#0b9bc9}
 .supervisor-switch{margin-top:11px;width:100%;display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #cbdcec;border-radius:15px;background:#fff;text-align:left}.supervisor-switch>span:first-child{font-size:1.6rem}.supervisor-switch>span:nth-child(2){display:flex;flex-direction:column;gap:3px;flex:1}.supervisor-switch strong{font-size:.78rem;color:#10294a}.supervisor-switch small{font-size:.64rem;color:#64748b}.supervisor-switch>b{font-size:.68rem;color:#164c83;white-space:nowrap}
-.new-dash-bottom-nav{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin:14px -12px -22px;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:#082747;border-radius:16px 16px 0 0}
-.new-dash-bottom-nav button{border:0;background:transparent;color:#e8f1fb;font-size:1.2rem;padding:5px 1px;display:flex;flex-direction:column;align-items:center;gap:3px}.new-dash-bottom-nav button small{font-size:.59rem}.new-dash-bottom-nav button.active{color:#ffcf38}
+.app-bottom-nav{display:none;position:fixed;z-index:900;left:0;right:0;bottom:0;grid-template-columns:repeat(5,1fr);gap:2px;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:#082747;border-top:1px solid #254766;box-shadow:0 -4px 16px #10294a22}
+.app-bottom-nav button{border:0;background:transparent;color:#e8f1fb;font-size:1.2rem;padding:5px 1px;display:flex;flex-direction:column;align-items:center;gap:3px}.app-bottom-nav button small{font-size:.59rem}.app-bottom-nav button.active{color:#ffcf38}
+body.has-app-nav{padding-bottom:72px!important}
 @media(min-width:560px){.new-dash-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.new-dash-tile{min-height:120px}}
 @media(max-width:380px){.new-dash-content{padding:9px}.new-dash-brand h1{font-size:.94rem}.salary-overview{grid-template-columns:1fr 1.1fr}.net-salary-card{padding:10px 8px}.attendance-overview b{font-size:1.05rem}.new-dash-tile{min-height:102px;padding:9px}}
 
@@ -284,7 +285,7 @@ body.app-home-mode{background:#edf4fc}
 <section class="individual-dashboard redesigned-dashboard" id="individualDashboard" style="display:none">
   <header class="new-dash-header">
     <div class="new-dash-brand"><span class="hardhat">⛑️</span><div><h1>Gulf Salary Calculator</h1><p>Work • Attendance • Salary</p></div></div>
-    <div class="new-dash-header-actions"><button type="button" aria-label="Backup" onclick="openBackupCenter()">♧</button><button type="button" aria-label="Basic Details" onclick="openBasicDetails()">⚙</button></div>
+    remove duplicate header actions
   </header>
   <div class="new-dash-content">
     <button type="button" class="new-profile" onclick="openBasicDetails()">
@@ -301,22 +302,20 @@ body.app-home-mode{background:#edf4fc}
       </div>
     </div>
     <div class="new-dash-grid">
-      <button type="button" class="new-dash-tile tile-blue" onclick="openBasicDetails()"><span>▤</span><strong>Basic Details</strong><small>Profile, salary &amp; allowance</small></button>
-      <button type="button" class="new-dash-tile tile-green" onclick="openMonthFromDashboard()"><span>▦</span><strong>Attendance &amp; Salary Calendar</strong><small>Attendance, OT, salary calculation &amp; reports</small></button>
       <button type="button" class="new-dash-tile tile-purple" onclick="openAllWorkNotes()"><span>✎</span><strong>Work Notes</strong><small>Daily work &amp; site remarks</small></button>
       <button type="button" class="new-dash-tile tile-gold" onclick="openLeaveDashboard()"><span>▤</span><strong>Leave &amp; Final Settlement</strong><small>Leave balance and settlement details</small></button>
-      <button type="button" class="new-dash-tile tile-cyan" onclick="openScopedBackup('individual')"><span>☁</span><strong>Backup &amp; Restore</strong><small>Keep your data safe</small></button>
     </div>
-    <button type="button" class="supervisor-switch" onclick="openAppMode('team')"><span>👥</span><span><strong>Supervisor / Foreman Mode</strong><small>Manage team, attendance and salary</small></span><b>Switch →</b></button>
-    <div class="new-dash-bottom-nav">
-      <button type="button" class="active" onclick="openIndividualDashboard(false)">⌂<small>Dashboard</small></button>
-      <button type="button" onclick="openMonthFromDashboard()">▦<small>Calendar</small></button>
-      <button type="button" onclick="openMonthFromDashboard()">▥<small>Reports</small></button>
-      <button type="button" onclick="openAppMode('team')">♧<small>Team</small></button>
-      <button type="button" onclick="openMoreMenu()">☰<small>More</small></button>
-    </div>
+
   </div>
 </section>
+
+<nav class="app-bottom-nav" id="appBottomNav" aria-label="Main navigation">
+  <button type="button" data-tab="dashboard" onclick="navigateGulfTab('dashboard')">⌂<small>Dashboard</small></button>
+  <button type="button" data-tab="calendar" onclick="navigateGulfTab('calendar')">▦<small>Calendar</small></button>
+  <button type="button" data-tab="reports" onclick="navigateGulfTab('reports')">▥<small>Reports</small></button>
+  <button type="button" data-tab="team" onclick="navigateGulfTab('team')">♧<small>Team</small></button>
+  <button type="button" data-tab="more" onclick="navigateGulfTab('more')">☰<small>More</small></button>
+</nav>
 
 <section class="month-detail" id="monthDetail" style="display:none">
   <div class="detail-head" style="display:none">
@@ -484,7 +483,7 @@ body.app-home-mode{background:#edf4fc}
       <small>Data source: Holiday Atlas public holiday API. Islamic dates may be estimates; always confirm with the relevant government announcement. If the service is unavailable, the app uses its last saved data.</small>
     </div>
   </div>
-  <div class="card">
+  <div class="card" id="salaryBreakdownCard">
     <div class="sec-hdr"><span class="sec-title">3. Monthly Salary Breakdown</span><select id="modeInp" onchange="saveCfg()" style="padding:4px 8px;border-radius:6px;border:1px solid #cbd5e1;font-weight:700;font-size:.72rem"><option value="earned">Earned Salary (Duty Days Only)</option></select></div>
     <div class="row"><span>Daily / Hourly Rate:</span><b id="rRate">0 KWD</b></div>
     <div class="row"><span>Total Attendance:</span><b id="rAtt">0 P | 0 A | 0 Fri</b></div>
@@ -560,7 +559,6 @@ body.app-home-mode{background:#edf4fc}
     <div class="backup-modal-actions">
       <button type="button" style="background:#1d4ed8;color:#fff" onclick="closeMoreMenu();openSharePanel()">↗ Share App / QR Code</button>
       <button type="button" style="background:#be185d;color:#fff" onclick="window.open('https://www.instagram.com/adhurivaani/','_blank','noopener')">◎ Instagram · @adhurivaani</button>
-      <button type="button" style="background:#475569;color:#fff" onclick="closeMoreMenu();openBackupCenter()">♧ Backup &amp; Restore</button>
       <button type="button" style="background:#0b1f42;color:#fff" onclick="closeMoreMenu();downloadAppApk()">⬇ Download Android APK</button>
     </div>
     <button type="button" style="margin-top:12px;width:100%" onclick="closeMoreMenu()">Close</button>
@@ -1616,13 +1614,32 @@ function renderMonthCards(){
     const label=new Date(x.y,x.m,1).toLocaleString('en-US',{month:'long',year:'numeric'});b.querySelector('h3').innerText=label;b.querySelector('p').innerText=days+' attendance date'+(days===1?'':'s')+' • '+noteCount+' note'+(noteCount===1?'':'s');b.onclick=()=>openMonthDetail(x.y,x.m);box.appendChild(b);
   });
 }
+
+function setGulfNav(tab){
+  const nav=document.getElementById('appBottomNav');if(!nav)return;
+  const visible=tab!=='hidden';
+  nav.style.display=visible?'grid':'none';
+  document.body.classList.toggle('has-app-nav',visible);
+  nav.querySelectorAll('button[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+}
+function navigateGulfTab(tab){
+  if(tab==='dashboard'){setGulfNav('dashboard');openIndividualDashboard();return;}
+  if(tab==='calendar'){setGulfNav('calendar');const months=getAvailableMonths();if(months.length)openMonthDetail(months[0].y,months[0].m);else openMonthDetail(y,m);return;}
+  if(tab==='reports'){
+    setGulfNav('reports');const months=getAvailableMonths();if(months.length)openMonthDetail(months[0].y,months[0].m);else openMonthDetail(y,m);
+    setTimeout(()=>document.getElementById('salaryBreakdownCard')?.scrollIntoView({behavior:'smooth',block:'start'}),180);return;
+  }
+  if(tab==='team'){setGulfNav('team');openAppMode('team');return;}
+  if(tab==='more'){setGulfNav('more');openMoreMenu();return;}
+}
 function openIndividualDashboard(push=true){
-  appMode='individual';setLegacyInterfaceVisible(false);document.body.classList.remove('app-home-mode','app-team-mode','month-detail-mode','leave-mode');document.body.classList.add('individual-mode');document.getElementById('appHome').style.display='none';document.getElementById('teamView').style.display='none';document.getElementById('appModeBar').style.display='none';hideDashScreens();document.getElementById('individualDashboard').style.display='block';loadDashboardProfile();
+  setGulfNav('dashboard');appMode='individual';setLegacyInterfaceVisible(false);document.body.classList.remove('app-home-mode','app-team-mode','month-detail-mode','leave-mode');document.body.classList.add('individual-mode');document.getElementById('appHome').style.display='none';document.getElementById('teamView').style.display='none';document.getElementById('appModeBar').style.display='none';hideDashScreens();document.getElementById('individualDashboard').style.display='block';loadDashboardProfile();
   if(push)history.pushState({gulfMode:'individual'},'',location.href.split('#')[0]+'#individual');
   window.scrollTo(0,0);
 }
 function openMonthFromDashboard(){const months=getAvailableMonths();if(months.length)openMonthDetail(months[0].y,months[0].m);}
 function openMonthDetail(year,month,push=true){
+  if(document.getElementById('appBottomNav')?.querySelector('[data-tab="reports"].active'))setGulfNav('reports');else setGulfNav('calendar');
   // Use the real legacy salary/attendance interface so all existing handlers and data remain connected.
   y=year;m=month;
   appMode='month';
@@ -1646,7 +1663,7 @@ function openMonthDetail(year,month,push=true){
 }
 function closeMonthDetail(){document.body.classList.remove('month-detail-mode','leave-mode');openIndividualDashboard(false);history.replaceState({gulfMode:'individual'},'',location.href.split('#')[0]+'#individual');}
 function openAllWorkNotes(push=true){
-  appMode='notes';
+  setGulfNav('more');appMode='notes';
   document.body.classList.remove('app-home-mode','app-team-mode','month-detail-mode','leave-mode','individual-mode');
   document.getElementById('individualDashboard').style.display='none';document.getElementById('monthDetail').style.display='none';document.getElementById('notesDashboard').style.display='block';renderAllWorkNotes();
   if(push)history.pushState({gulfMode:'notes'},'',location.href.split('#')[0]+'#notes');window.scrollTo(0,0);
@@ -1703,7 +1720,7 @@ function saveBasicDetails(){
   alert('Basic Details saved.');
 }
 function openLeaveDashboard(push=true){
-  appMode='leave';
+  setGulfNav('more');appMode='leave';
   document.body.classList.remove('app-home-mode','app-team-mode','month-detail-mode','individual-mode');
   document.body.classList.add('leave-mode');
   document.getElementById('individualDashboard').style.display='none';
@@ -1718,11 +1735,11 @@ function openLeaveDashboard(push=true){
 }
 function openAppMode(mode,push=true){
   if(mode==='individual'){openIndividualDashboard(push);return;}
-  document.body.classList.remove('month-detail-mode','leave-mode');
+  setGulfNav('team');document.body.classList.remove('month-detail-mode','leave-mode');
   appMode='team';setLegacyInterfaceVisible(false);document.getElementById('appHome').style.display='none';document.getElementById('individualDashboard').style.display='none';document.getElementById('monthDetail').style.display='none';document.getElementById('notesDashboard').style.display='none';document.getElementById('teamView').style.display='block';document.getElementById('appModeBar').style.display='block';document.body.classList.remove('app-home-mode');document.body.classList.add('app-team-mode');setLegacyInterfaceVisible(false);const legacyWrap=document.querySelector('body>.wrap');if(legacyWrap)legacyWrap.style.setProperty('display','none','important');document.getElementById('modeBarLabel').innerText='Supervisor / Foreman';renderTeam();if(push)history.pushState({gulfMode:'team'},'',location.href.split('#')[0]+'#team');window.scrollTo(0,0);
 }
 function showAppHome(replace=true){
-  openIndividualDashboard(false);
+  setGulfNav('dashboard');openIndividualDashboard(false);
   if(replace)history.replaceState({gulfMode:'individual'},'',location.href.split('#')[0]+'#individual');
 }
 window.addEventListener('popstate',function(){
@@ -1732,6 +1749,7 @@ window.addEventListener('popstate',function(){
 });
 document.addEventListener('DOMContentLoaded',()=>{
   loadAppProfile();
+  setGulfNav('dashboard');
   const route=location.hash||'';
   if(route==='#team'){openAppMode('team',false);return;}
   if(route==='#notes'){openAllWorkNotes(false);return;}
