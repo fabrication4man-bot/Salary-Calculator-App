@@ -1243,12 +1243,29 @@ function populateTargetCurrencies(rates){
 }
 function updateInrDisplay(net){
   const out=document.getElementById('rNetInr');
+  if(!out)return;
   const target=document.getElementById('targetCurrencyInp')?.value||'INR';
-  const rate=Number(fxRatesByCode[target]);
+  let rate=Number(fxRatesByCode[target]);
+  // Recover the last successful rate from persistent storage before every salary render.
+  if(!Number.isFinite(rate)||rate<=0){
+    try{
+      const saved=JSON.parse(localStorage.getItem(fxCacheKey)||'null');
+      if(saved&&saved.currency===(cfg.currency||'KWD')&&saved.rates&&Number(saved.rates[target])>0){
+        fxRatesByCode=saved.rates;
+        fxRate=Number(saved.rates.INR)||null;
+        fxUpdatedAt=saved.updated||'Saved rate';
+        fxLastGoodCurrency=saved.currency;
+        fxLastGoodAt=fxUpdatedAt;
+        rate=Number(fxRatesByCode[target]);
+      }
+    }catch(e){}
+  }
   if(Number.isFinite(net)&&Number.isFinite(rate)&&rate>0){
     try{out.innerText=new Intl.NumberFormat('en-US',{style:'currency',currency:target,maximumFractionDigits:2}).format(net*rate);}
     catch(e){out.innerText=(net*rate).toFixed(2)+' '+target;}
-  }else out.innerText='Rate unavailable';
+  }else if(!out.innerText||/^(Loading…|Loading rate…|Rate unavailable)$/i.test(out.innerText.trim())){
+    out.innerText='Rate unavailable';
+  }
 }
 async function loadFxRate(){
   if(fxLoading)return;
@@ -1281,7 +1298,8 @@ async function loadFxRate(){
     if(updEl)updEl.innerText='Fetching official daily exchange rates.';
     if(calcRateValue)calcRateValue.innerText='1 '+cur+' = — INR';
     if(calcUpdated)calcUpdated.innerText='Checking official CBK rate…';
-    if(netInrEl)netInrEl.innerText='Loading rate…';
+    // Keep an already displayed conversion while a refresh is in progress.
+    if(netInrEl&&(!netInrEl.innerText||/^(Loading…|Loading rate…|Rate unavailable)$/i.test(netInrEl.innerText.trim())))netInrEl.innerText='Loading rate…';
   }
   try{
     const response=await fetch('https://allratestoday.com/api/open/central-bank/cbk',{method:'GET',cache:'no-store',mode:'cors',headers:{'Accept':'application/json'}});
@@ -1328,7 +1346,8 @@ async function loadFxRate(){
       if(updEl)updEl.innerText='Could not connect to the official CBK rate service. '+(err.message||'Check internet and retry.');
       if(calcRateValue)calcRateValue.innerText='1 '+cur+' = — INR';
       if(calcUpdated)calcUpdated.innerText='No official rate received yet.';
-      if(netInrEl)netInrEl.innerText='Rate unavailable';
+      // Do not erase a previously displayed valid conversion when the provider is temporarily unavailable.
+      if(netInrEl&&(!netInrEl.innerText||/^(Loading…|Loading rate…|Rate unavailable)$/i.test(netInrEl.innerText.trim())))netInrEl.innerText='Rate unavailable';
     }
   }finally{
     if(requestId===fxRequestId)fxLoading=false;
