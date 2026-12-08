@@ -500,7 +500,8 @@ body.has-app-nav{padding-bottom:72px!important}
       <div class="tot" style="margin-top:0;background:#fff;border-color:#cbd5e1;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><span>Convert Net Salary To:</span><select id="targetCurrencyInp" aria-label="Convert salary to currency" onchange="saveTargetCurrency()" style="max-width:150px;padding:7px;border:1px solid #93c5fd;border-radius:8px;background:#fff;color:#1d4ed8;font-weight:800"><option value="INR">INR — Indian Rupee</option></select><b id="rNetInr" style="color:#1d4ed8">Loading…</b></div>
       <button type="button" onclick="retryFxRate()" style="margin:6px 0;padding:7px 12px;border:1px solid #93c5fd;border-radius:8px;background:#fff;color:#1d4ed8;font-weight:700">↻ Refresh Rates</button>
       <div class="currency-rate-value" id="currencyRateValue">1 KWD = — INR</div>
-      <div class="currency-rate-updated" id="currencyRateUpdated">Rate updated: loading…<br>Provider daily rate. Bank/remittance rates may differ.</div>
+      <div class="currency-rate-updated" id="currencyRateUpdated">Rate updated: loading…<br>Official Central Bank of Kuwait daily reference rate.</div>
+      <div class="currency-rate-updated">Source: <a href="https://allratestoday.com/central-bank-rates-api/cbk/" target="_blank" rel="noopener">Central Bank of Kuwait rates via AllRatesToday</a></div>
     </div>
     <div class="note" id="sickNote">Kuwait sick-leave estimate: first 15 days full pay, next 10 at 75%, next 10 at 50%, next 10 at 25%, next 30 unpaid. The app counts marked sick days by calendar year.</div>
   </div>
@@ -1212,6 +1213,7 @@ render();
 loadFxRate();
 if(typeof refreshGccHolidays==='function')refreshGccHolidays(false);
 window.addEventListener('online',()=>{refreshGccHolidays(true);loadFxRate();});
+setInterval(()=>{if(navigator.onLine)loadFxRate();},6*60*60*1000);
 setInterval(()=>refreshGccHolidays(false),12*60*60*1000);
 if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.log('Offline cache setup failed', err))); }
 
@@ -1258,91 +1260,78 @@ async function loadFxRate(){
   const netInrEl=document.getElementById('rNetInr');
   let cached=null,cacheShown=false;
   try{cached=JSON.parse(localStorage.getItem(fxCacheKey)||'null');}catch(e){}
-  if(cached&&cached.currency===cur&&cached.rates&&Number.isFinite(Number(cached.rates.INR))&&Number(cached.rates.INR)>0){
-    fxRatesByCode=cached.rates;fxRate=Number(cached.rates.INR);fxUpdatedAt=cached.updated||'Saved rate';fxLastGoodCurrency=cur;fxLastGoodAt=fxUpdatedAt;
-    populateTargetCurrencies(fxRatesByCode);cacheShown=true;
+  if(cached&&cached.currency===cur&&cached.rates&&Number(cached.rates.INR)>0){
+    fxRatesByCode=cached.rates;fxRate=Number(cached.rates.INR);fxUpdatedAt=cached.updated||'Saved rate';
+    fxLastGoodCurrency=cur;fxLastGoodAt=fxUpdatedAt;cacheShown=true;
+    populateTargetCurrencies(fxRatesByCode);
+    const target=document.getElementById('targetCurrencyInp')?.value||'INR',targetRate=Number(fxRatesByCode[target]);
     if(rateEl)rateEl.innerText='1 '+cur+' = ₹ '+fxRate.toLocaleString('en-IN',{maximumFractionDigits:4})+' (saved rate)';
-    if(updEl)updEl.innerText='Showing saved rate from '+fxUpdatedAt+' while checking for updates.';
-    const target=document.getElementById('targetCurrencyInp')?.value||'INR';
-    const targetRate=Number(fxRatesByCode[target]);
+    if(updEl)updEl.innerText='Showing last saved official CBK rate ('+fxUpdatedAt+'); checking for today’s update.';
     if(calcRateValue)calcRateValue.innerText='1 '+cur+' = '+(Number.isFinite(targetRate)?targetRate.toLocaleString('en-US',{maximumFractionDigits:4}):'—')+' '+target;
-    if(calcUpdated)calcUpdated.innerText='Rate updated: '+fxUpdatedAt+' (saved rate)\nProvider daily rate. Bank/remittance rates may differ.';
-    if(netInrEl)netInrEl.innerText='Using saved rate…';
+    if(calcUpdated)calcUpdated.innerText='Rate date: '+fxUpdatedAt+'\nOfficial Central Bank of Kuwait daily reference rates.';
     render();
   }else if(fxLastGoodCurrency===cur&&fxRatesByCode&&Number(fxRatesByCode.INR)>0){
-    // Keep the last good in-memory rate visible while retrying.
-    fxRate=Number(fxRatesByCode.INR);fxUpdatedAt=fxLastGoodAt||fxUpdatedAt;cacheShown=true;
-    populateTargetCurrencies(fxRatesByCode);
-    if(rateEl)rateEl.innerText='1 '+cur+' = ₹ '+fxRate.toLocaleString('en-IN',{maximumFractionDigits:4})+' (last successful rate)';
-    if(updEl)updEl.innerText='Keeping the last successful rate while checking for updates.';
+    cacheShown=true;
     const target=document.getElementById('targetCurrencyInp')?.value||'INR',targetRate=Number(fxRatesByCode[target]);
+    if(rateEl)rateEl.innerText='1 '+cur+' = ₹ '+Number(fxRatesByCode.INR).toLocaleString('en-IN',{maximumFractionDigits:4})+' (last successful rate)';
+    if(updEl)updEl.innerText='Keeping the last successful rate while syncing with CBK.';
     if(calcRateValue)calcRateValue.innerText='1 '+cur+' = '+(Number.isFinite(targetRate)?targetRate.toLocaleString('en-US',{maximumFractionDigits:4}):'—')+' '+target;
-    if(calcUpdated)calcUpdated.innerText='Rate updated: '+fxUpdatedAt+' (last successful rate)\nProvider daily rate. Bank/remittance rates may differ.';
-    render();
   }else{
-    if(rateEl)rateEl.innerText='Fetching latest '+cur+' rates…';
-    if(updEl)updEl.innerText='Checking available exchange-rate providers.';
+    if(rateEl)rateEl.innerText='Connecting to Central Bank of Kuwait…';
+    if(updEl)updEl.innerText='Fetching official daily exchange rates.';
     if(calcRateValue)calcRateValue.innerText='1 '+cur+' = — INR';
-    if(calcUpdated)calcUpdated.innerText='Rate updated: checking providers…\nProvider daily rate. Bank/remittance rates may differ.';
+    if(calcUpdated)calcUpdated.innerText='Checking official CBK rate…';
     if(netInrEl)netInrEl.innerText='Loading rate…';
   }
-  const providers=[
-    {url:'https://open.er-api.com/v6/latest/'+encodeURIComponent(cur),parse:j=>j&&j.rates,stamp:j=>j.time_last_update_utc||j.time_last_update_unix||'Latest available'},
-    {url:'https://api.exchangerate-api.com/v4/latest/'+encodeURIComponent(cur),parse:j=>j&&j.rates,stamp:j=>j.date||j.time_last_updated||'Latest available'},
-    {url:'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/'+encodeURIComponent(cur.toLowerCase())+'.json',parse:j=>j&&j[cur.toLowerCase()],stamp:j=>j.date||'Latest available'},
-    {url:'https://latest.currency-api.pages.dev/v1/currencies/'+encodeURIComponent(cur.toLowerCase())+'.json',parse:j=>j&&j[cur.toLowerCase()],stamp:j=>j.date||'Latest available'}
-  ];
   try{
-    const attempts=providers.map(async provider=>{
-      const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),9000);
-      try{
-        const response=await fetch(provider.url,{cache:'no-store',mode:'cors',signal:ctl.signal});
-        if(!response.ok)throw new Error('HTTP '+response.status);
-        const json=await response.json(),raw=provider.parse(json);
-        if(!raw)throw new Error('Missing rates');
-        const rates=Object.fromEntries(Object.entries(raw).map(([k,v])=>[k.toUpperCase(),Number(v)]));
-        if(!Number.isFinite(rates.INR)||rates.INR<=0)throw new Error('INR rate unavailable');
-        return {rates,updated:provider.stamp(json)};
-      }finally{clearTimeout(timer);}
+    const response=await fetch('https://allratestoday.com/api/open/central-bank/cbk',{method:'GET',cache:'no-store',mode:'cors',headers:{'Accept':'application/json'}});
+    if(!response.ok)throw new Error('CBK rate service HTTP '+response.status);
+    const json=await response.json();
+    if(!json||!Array.isArray(json.rates)||!json.rates.length)throw new Error('CBK response did not contain rate rows');
+    const kwdPerUnit={KWD:1};
+    json.rates.forEach(row=>{
+      const base=String(row.base||'').toUpperCase(),quote=String(row.quote||'').toUpperCase(),value=Number(row.value);
+      if(/^[A-Z]{3}$/.test(base)&&quote==='KWD'&&Number.isFinite(value)&&value>0)kwdPerUnit[base]=value;
     });
-    const data=await Promise.any(attempts);
+    const baseKwd=Number(kwdPerUnit[cur]);
+    if(!Number.isFinite(baseKwd)||baseKwd<=0)throw new Error('CBK has no rate for salary currency '+cur);
+    const rates={};
+    Object.keys(kwdPerUnit).forEach(code=>{
+      const divisor=Number(kwdPerUnit[code]);
+      if(divisor>0)rates[code]=baseKwd/divisor;
+    });
+    rates[cur]=1;
+    if(!Number.isFinite(Number(rates.INR))||Number(rates.INR)<=0)throw new Error('CBK table has no usable INR rate');
     if(requestId!==fxRequestId)return;
-    fxRatesByCode=data.rates;fxRate=Number(data.rates.INR);fxUpdatedAt=data.updated||'Latest available';fxLastGoodCurrency=cur;fxLastGoodAt=fxUpdatedAt;
-    const savedRate={currency:cur,rates:fxRatesByCode,rate:fxRate,updated:fxUpdatedAt,ts:Date.now()};
-    try{localStorage.setItem(fxCacheKey,JSON.stringify(savedRate));const verify=JSON.parse(localStorage.getItem(fxCacheKey)||'null');if(!verify||verify.currency!==cur||Number(verify.rates?.INR)!==fxRate)throw new Error('Rate cache verification failed');}catch(storageError){if(updEl)updEl.innerText='Live rate loaded; device could not save its offline copy.';}
-    populateTargetCurrencies(fxRatesByCode);
+    fxRatesByCode=rates;fxRate=Number(rates.INR);fxUpdatedAt=json.rate_date||'Latest CBK publication';
+    fxLastGoodCurrency=cur;fxLastGoodAt=fxUpdatedAt;
+    const saved={currency:cur,rates:rates,rate:fxRate,updated:fxUpdatedAt,source:'Central Bank of Kuwait',ts:Date.now()};
+    try{localStorage.setItem(fxCacheKey,JSON.stringify(saved));}catch(storageError){}
+    populateTargetCurrencies(rates);
+    const target=document.getElementById('targetCurrencyInp')?.value||'INR',targetRate=Number(rates[target]);
     if(rateEl)rateEl.innerText='1 '+cur+' = ₹ '+fxRate.toLocaleString('en-IN',{maximumFractionDigits:4});
-    if(updEl)updEl.innerText='Rates updated: '+fxUpdatedAt+' (provider daily rates; bank/remittance rates may differ).';
-    const target=document.getElementById('targetCurrencyInp')?.value||'INR',targetRate=Number(fxRatesByCode[target]);
+    if(updEl)updEl.innerText='Official CBK rate synced · '+fxUpdatedAt+(json.stale?' · publication delayed':' · daily update');
     if(calcRateValue)calcRateValue.innerText='1 '+cur+' = '+(Number.isFinite(targetRate)?targetRate.toLocaleString('en-US',{maximumFractionDigits:4}):'—')+' '+target;
-    if(calcUpdated)calcUpdated.innerText='Rate updated: '+fxUpdatedAt+'\nProvider daily rate. Bank/remittance rates may differ.';
+    if(calcUpdated)calcUpdated.innerText='Official CBK rate date: '+fxUpdatedAt+'\nDaily reference rate; bank/remittance buy-sell rates may differ.';
     render();
-    fxLoading=false;
   }catch(err){
-    fxLoading=false;
     if(requestId!==fxRequestId)return;
-    if(cacheShown){
-      if(updEl)updEl.innerText='Live refresh failed. Continuing with saved rate from '+fxUpdatedAt+'.';
-      if(calcUpdated)calcUpdated.innerText='Rate updated: '+fxUpdatedAt+' (saved rate)\nProvider daily rate. Bank/remittance rates may differ.';
-      render();
-    }else if(fxLastGoodCurrency===cur&&fxRatesByCode&&Number(fxRatesByCode.INR)>0){
-      // Never discard a valid rate already obtained during this app session.
-      fxRate=Number(fxRatesByCode.INR);fxUpdatedAt=fxLastGoodAt||fxUpdatedAt;
-      if(rateEl)rateEl.innerText='1 '+cur+' = ₹ '+fxRate.toLocaleString('en-IN',{maximumFractionDigits:4})+' (last successful rate)';
-      if(updEl)updEl.innerText='Refresh failed; keeping the last successful rate from '+fxUpdatedAt+'.';
+    if(cacheShown&&fxRatesByCode&&Number(fxRatesByCode.INR)>0){
+      if(rateEl)rateEl.innerText='1 '+cur+' = ₹ '+Number(fxRatesByCode.INR).toLocaleString('en-IN',{maximumFractionDigits:4})+' (saved rate)';
+      if(updEl)updEl.innerText='CBK sync unavailable. Keeping saved rate ('+fxUpdatedAt+'). '+(err.message||'');
       const target=document.getElementById('targetCurrencyInp')?.value||'INR',targetRate=Number(fxRatesByCode[target]);
       if(calcRateValue)calcRateValue.innerText='1 '+cur+' = '+(Number.isFinite(targetRate)?targetRate.toLocaleString('en-US',{maximumFractionDigits:4}):'—')+' '+target;
-      if(calcUpdated)calcUpdated.innerText='Rate updated: '+fxUpdatedAt+' (last successful rate)\nProvider daily rate. Bank/remittance rates may differ.';
+      if(calcUpdated)calcUpdated.innerText='Last official CBK rate date: '+fxUpdatedAt+'\nRefresh will retry when internet is available.';
       render();
     }else{
-      const failures=err&&Array.isArray(err.errors)?err.errors.map(e=>e&&e.message?e.message:'Provider failed'):[];
-      const detail=failures.length?' Details: '+failures.slice(0,3).join(' | '):'';
       if(rateEl)rateEl.innerText='Rate unavailable';
-      if(updEl)updEl.innerText='No successful rate is available yet. Check internet or network restrictions, then tap Refresh Rates.'+detail;
+      if(updEl)updEl.innerText='Could not connect to the official CBK rate service. '+(err.message||'Check internet and retry.');
       if(calcRateValue)calcRateValue.innerText='1 '+cur+' = — INR';
-      if(calcUpdated)calcUpdated.innerText='Rate updated: unavailable\nProvider daily rate. Bank/remittance rates may differ.';
+      if(calcUpdated)calcUpdated.innerText='No official rate received yet.';
       if(netInrEl)netInrEl.innerText='Rate unavailable';
     }
+  }finally{
+    if(requestId===fxRequestId)fxLoading=false;
   }
 }
 
