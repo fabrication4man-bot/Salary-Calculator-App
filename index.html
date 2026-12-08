@@ -501,7 +501,7 @@ body.has-app-nav{padding-bottom:72px!important}
       <button type="button" onclick="retryFxRate()" style="margin:6px 0;padding:7px 12px;border:1px solid #93c5fd;border-radius:8px;background:#fff;color:#1d4ed8;font-weight:700">↻ Refresh Rates</button>
       <div class="currency-rate-value" id="currencyRateValue">1 KWD = — INR</div>
       <div class="currency-rate-updated" id="currencyRateUpdated">Market reference rate · loading…</div>
-      <div class="currency-rate-updated">Source: <a href="https://frankfurter.dev/" target="_blank" rel="noopener">Frankfurter blended market reference rates</a></div>
+      <div class="currency-rate-updated">Source: <a href="https://frankfurter.dev/" target="_blank" rel="noopener">currency-converter.live blended market reference rates</a></div>
     </div>
     <div class="note" id="sickNote">Kuwait sick-leave estimate: first 15 days full pay, next 10 at 75%, next 10 at 50%, next 10 at 25%, next 30 unpaid. The app counts marked sick days by calendar year.</div>
   </div>
@@ -1307,7 +1307,7 @@ async function loadFxRate(){
     if(calcRateValue)calcRateValue.innerText='1 '+cur+' = '+(Number.isFinite(targetRate)?targetRate.toLocaleString('en-US',{maximumFractionDigits:4}):'—')+' '+target;
   }else{
     if(rateEl)rateEl.innerText='Connecting to market rate service…';
-    if(updEl)updEl.innerText='Fetching the latest blended market reference rates.';
+    if(updEl)updEl.innerText='Fetching frequently refreshed observed market quotes.';
     if(calcRateValue)calcRateValue.innerText='1 '+cur+' = — INR';
     if(calcUpdated)calcUpdated.innerText='Checking market reference rates…';
     if(netInrEl&&(!netInrEl.innerText||/^(Loading…|Loading rate…|Rate unavailable)$/i.test(netInrEl.innerText.trim())))netInrEl.innerText='Loading rate…';
@@ -1319,7 +1319,7 @@ async function loadFxRate(){
     const payload=json&&json.data?json.data:json;
     if(json&&json.success===false)throw new Error(json.error||'Live market feed reported an error');
     const kwdRates={KWD:1};
-    let rateDate=payload.generated_at||payload.quote?.as_of||payload.as_of||'';
+    let rateDate=payload.quotes?.INR?.as_of||payload.generated_at||payload.quote?.as_of||payload.as_of||'';
     if(Array.isArray(payload)){
       payload.forEach(row=>{
         const quote=String(row.quote||'').toUpperCase(),value=Number(row.rate);
@@ -1331,7 +1331,7 @@ async function loadFxRate(){
         const quote=String(code).toUpperCase(),rate=Number(value);
         if(/^[A-Z]{3}$/.test(quote)&&Number.isFinite(rate)&&rate>0)kwdRates[quote]=rate;
       });
-      rateDate=payload.date||payload.generated_at||payload.quote?.as_of||rateDate||'Latest available';
+      rateDate=payload.quotes?.INR?.as_of||payload.date||payload.generated_at||payload.quote?.as_of||rateDate||'Latest available';
     }else throw new Error('Unexpected live market-feed response format');
     const baseRate=Number(kwdRates[cur]);
     if(!Number.isFinite(baseRate)||baseRate<=0)throw new Error('Market rate feed does not include '+cur);
@@ -1350,7 +1350,7 @@ async function loadFxRate(){
     populateTargetCurrencies(rates);
     const target=document.getElementById('targetCurrencyInp')?.value||'INR',targetRate=Number(rates[target]);
     if(rateEl)rateEl.innerText='1 '+cur+' = ₹ '+fxRate.toLocaleString('en-IN',{maximumFractionDigits:4});
-    if(updEl)updEl.innerText='Market reference rate synced · '+fxUpdatedAt;
+    if(updEl)updEl.innerText='Observed market quote · '+fxUpdatedAt+(payload.quotes?.INR?.status==='delayed'?' · INR quote delayed':' · refreshed feed');
     if(calcRateValue)calcRateValue.innerText='1 '+cur+' = '+(Number.isFinite(targetRate)?targetRate.toLocaleString('en-US',{maximumFractionDigits:4}):'—')+' '+target;
     if(calcUpdated)calcUpdated.innerText='Market rate date: '+fxUpdatedAt+'\\nSource: currency-converter.live observed market reference feed.';
     render();
