@@ -240,7 +240,7 @@ body.app-home-mode{background:#edf4fc}
 .tile-blue{background:#e9f3ff}.tile-green{background:#e8f8ef}.tile-gold{background:#fff5df}.tile-purple{background:#f1edff}.tile-red{background:#fff0f1}.tile-cyan{background:#e7f8fc}
 .tile-blue>span{color:#1680d8}.tile-green>span{color:#16a34a}.tile-gold>span{color:#e69a08}.tile-purple>span{color:#7446c8}.tile-red>span{color:#dc4652}.tile-cyan>span{color:#0b9bc9}
 .supervisor-switch{margin-top:11px;width:100%;display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #cbdcec;border-radius:15px;background:#fff;text-align:left}.supervisor-switch>span:first-child{font-size:1.6rem}.supervisor-switch>span:nth-child(2){display:flex;flex-direction:column;gap:3px;flex:1}.supervisor-switch strong{font-size:.78rem;color:#10294a}.supervisor-switch small{font-size:.64rem;color:#64748b}.supervisor-switch>b{font-size:.68rem;color:#164c83;white-space:nowrap}
-.app-bottom-nav{display:none;position:fixed;z-index:900;left:0;right:0;bottom:0;grid-template-columns:repeat(5,1fr);gap:2px;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:#082747;border-top:1px solid #254766;box-shadow:0 -4px 16px #10294a22}
+.app-bottom-nav{display:none;position:fixed;z-index:900;left:0;right:0;bottom:0;grid-template-columns:repeat(3,1fr);gap:2px;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:#082747;border-top:1px solid #254766;box-shadow:0 -4px 16px #10294a22}
 .app-bottom-nav button{border:0;background:transparent;color:#e8f1fb;font-size:1.2rem;padding:5px 1px;display:flex;flex-direction:column;align-items:center;gap:3px}.app-bottom-nav button small{font-size:.59rem}.app-bottom-nav button.active{color:#ffcf38}
 body.has-app-nav{padding-bottom:72px!important}
 @media(min-width:560px){.new-dash-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.new-dash-tile{min-height:120px}}
@@ -285,7 +285,7 @@ body.has-app-nav{padding-bottom:72px!important}
 <section class="individual-dashboard redesigned-dashboard" id="individualDashboard" style="display:none">
   <header class="new-dash-header">
     <div class="new-dash-brand"><span class="hardhat">⛑️</span><div><h1>Gulf Salary Calculator</h1><p>Work • Attendance • Salary</p></div></div>
-    remove duplicate header actions
+
   </header>
   <div class="new-dash-content">
     <button type="button" class="new-profile" onclick="openBasicDetails()">
@@ -311,8 +311,6 @@ body.has-app-nav{padding-bottom:72px!important}
 
 <nav class="app-bottom-nav" id="appBottomNav" aria-label="Main navigation">
   <button type="button" data-tab="dashboard" onclick="navigateGulfTab('dashboard')">⌂<small>Dashboard</small></button>
-  <button type="button" data-tab="calendar" onclick="navigateGulfTab('calendar')">▦<small>Calendar</small></button>
-  <button type="button" data-tab="reports" onclick="navigateGulfTab('reports')">▥<small>Reports</small></button>
   <button type="button" data-tab="team" onclick="navigateGulfTab('team')">♧<small>Team</small></button>
   <button type="button" data-tab="more" onclick="navigateGulfTab('more')">☰<small>More</small></button>
 </nav>
@@ -1625,11 +1623,6 @@ function setGulfNav(tab){
 }
 function navigateGulfTab(tab){
   if(tab==='dashboard'){setGulfNav('dashboard');openIndividualDashboard();return;}
-  if(tab==='calendar'){setGulfNav('calendar');const months=getAvailableMonths();if(months.length)openMonthDetail(months[0].y,months[0].m);else openMonthDetail(y,m);return;}
-  if(tab==='reports'){
-    setGulfNav('reports');const months=getAvailableMonths();if(months.length)openMonthDetail(months[0].y,months[0].m);else openMonthDetail(y,m);
-    setTimeout(()=>document.getElementById('salaryBreakdownCard')?.scrollIntoView({behavior:'smooth',block:'start'}),180);return;
-  }
   if(tab==='team'){setGulfNav('team');openAppMode('team');return;}
   if(tab==='more'){setGulfNav('more');openMoreMenu();return;}
 }
