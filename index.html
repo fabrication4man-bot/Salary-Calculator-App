@@ -1250,31 +1250,14 @@ async function loadFxRate(){
   const cur=cfg.currency||'KWD';
   const rateEl=document.getElementById('fxRate'), updEl=document.getElementById('fxUpdated');
   const calcRateValue=document.getElementById('currencyRateValue'),calcUpdated=document.getElementById('currencyRateUpdated');
+  if(rateEl)rateEl.innerText='Fetching latest '+cur+' rates…';
+  if(updEl)updEl.innerText='Loading currency rates for the selected salary currency.';
+  if(calcRateValue)calcRateValue.innerText='1 '+cur+' = — INR';
+  if(calcUpdated)calcUpdated.innerText='Rate updated: loading…\nProvider daily rate. Bank/remittance rates may differ.';
+  
   const netInrEl=document.getElementById('rNetInr');
-
-  // Show the last saved rate immediately on app open, then refresh it online.
-  let cached=null;
-  try{cached=JSON.parse(localStorage.getItem(fxCacheKey)||'null')}catch(e){}
-  const hasCached=!!(cached&&cached.currency===cur&&cached.rates&&Number.isFinite(Number(cached.rates.INR))&&Number(cached.rates.INR)>0);
-  if(hasCached){
-    fxRatesByCode=cached.rates;
-    fxRate=Number(cached.rates.INR);
-    fxUpdatedAt=cached.updated||'Saved rate';
-    populateTargetCurrencies(fxRatesByCode);
-    const target=document.getElementById('targetCurrencyInp')?.value||'INR';
-    const targetRate=Number(fxRatesByCode[target]);
-    if(rateEl)rateEl.innerText='1 '+cur+' = ₹ '+fxRate.toLocaleString('en-IN',{maximumFractionDigits:4})+' (saved rate; refreshing…)';
-    if(updEl)updEl.innerText='Showing saved rate from '+fxUpdatedAt+' while checking for an update.';
-    if(calcRateValue)calcRateValue.innerText='1 '+cur+' = '+(Number.isFinite(targetRate)?targetRate.toLocaleString('en-US',{maximumFractionDigits:4}):'—')+' '+target;
-    if(calcUpdated)calcUpdated.innerText='Saved rate: '+fxUpdatedAt+'\nChecking for latest provider rate. Bank/remittance rates may differ.';
-    render();
-  }else{
-    if(rateEl)rateEl.innerText='Fetching latest '+cur+' rates…';
-    if(updEl)updEl.innerText='Loading currency rates for the selected salary currency.';
-    if(calcRateValue)calcRateValue.innerText='1 '+cur+' = — INR';
-    if(calcUpdated)calcUpdated.innerText='Rate updated: loading…\nProvider daily rate. Bank/remittance rates may differ.';
-    if(netInrEl)netInrEl.innerText='Loading rate…';
-  }
+  if(netInrEl)netInrEl.innerText='Loading rate…';
+  if(updEl)updEl.innerText='Loading currency rates for the selected salary currency.';
   try{
     let data=null, lastErr=null;
     const endpoints=[
