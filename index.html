@@ -1276,7 +1276,7 @@ async function loadFxRate(){
   }
   const providers=[
     {url:'https://open.er-api.com/v6/latest/'+encodeURIComponent(cur),parse:j=>j&&j.rates,stamp:j=>j.time_last_update_utc||j.time_last_update_unix||'Latest available'},
-    {url:'https://api.frankfurter.dev/v1/latest?base='+encodeURIComponent(cur)+'&symbols=INR',parse:j=>j&&j.rates,stamp:j=>j.date||'Latest available'},
+    {url:'https://api.exchangerate-api.com/v4/latest/'+encodeURIComponent(cur),parse:j=>j&&j.rates,stamp:j=>j.date||j.time_last_updated||'Latest available'},
     {url:'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/'+encodeURIComponent(cur.toLowerCase())+'.json',parse:j=>j&&j[cur.toLowerCase()],stamp:j=>j.date||'Latest available'},
     {url:'https://latest.currency-api.pages.dev/v1/currencies/'+encodeURIComponent(cur.toLowerCase())+'.json',parse:j=>j&&j[cur.toLowerCase()],stamp:j=>j.date||'Latest available'}
   ];
@@ -1312,8 +1312,10 @@ async function loadFxRate(){
       render();
     }else{
       fxRatesByCode={};fxRate=null;
+      const failures=err&&Array.isArray(err.errors)?err.errors.map(e=>e&&e.message?e.message:'Provider failed'):[];
+      const detail=failures.length?' Details: '+failures.slice(0,3).join(' | '):'';
       if(rateEl)rateEl.innerText='Rate unavailable';
-      if(updEl)updEl.innerText='All rate providers are unavailable. Check internet and tap Refresh Rates to retry.';
+      if(updEl)updEl.innerText='All exchange-rate providers failed. Check internet or network restrictions, then tap Refresh Rates.'+detail;
       if(calcRateValue)calcRateValue.innerText='1 '+cur+' = — INR';
       if(calcUpdated)calcUpdated.innerText='Rate updated: unavailable\nProvider daily rate. Bank/remittance rates may differ.';
       if(netInrEl)netInrEl.innerText='Rate unavailable';
