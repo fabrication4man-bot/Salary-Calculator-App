@@ -1215,7 +1215,7 @@ if(typeof refreshGccHolidays==='function')refreshGccHolidays(false);
 window.addEventListener('online',()=>{refreshGccHolidays(true);loadFxRate();});
 setInterval(()=>{if(navigator.onLine)loadFxRate();},60*1000);
 setInterval(()=>refreshGccHolidays(false),12*60*60*1000);
-if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.log('Offline cache setup failed', err))); }
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(err => console.log('Offline cache setup failed', err))); }
 
 function retryFxRate(){loadFxRate();}
 function saveTargetCurrency(){
@@ -1367,7 +1367,7 @@ async function loadFxRate(){
     if(rateEl)rateEl.innerText='1 '+cur+' = ₹ '+fxRate.toLocaleString('en-IN',{maximumFractionDigits:4});
     if(updEl)updEl.innerText=(payload.quotes?.INR?.status==='daily'?'Daily reference rate':'Observed market quote')+' · '+fxUpdatedAt+(payload.quotes?.INR?.status==='delayed'?' · INR quote delayed':'');
     if(calcRateValue)calcRateValue.innerText='1 '+cur+' = '+(Number.isFinite(targetRate)?targetRate.toLocaleString('en-US',{maximumFractionDigits:4}):'—')+' '+target;
-    if(calcUpdated)calcUpdated.innerText='Market rate date: '+fxUpdatedAt+'\\nSource: currency-converter.live observed market reference feed.';
+    if(calcUpdated)calcUpdated.innerText='Market rate date: '+fxUpdatedAt+'\\nSource: '+(payload.quotes?.INR?.status==='daily'?'CurrencyFreaks Open Rates daily reference':'currency-converter.live observed market reference feed')+'.';
     render();
   }catch(err){
     if(requestId!==fxRequestId)return;
