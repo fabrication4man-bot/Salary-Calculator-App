@@ -1297,7 +1297,7 @@ async function loadFxRate(){
     if(rateEl)rateEl.innerText='1 '+cur+' = ₹ '+fxRate.toLocaleString('en-IN',{maximumFractionDigits:4});
     if(updEl)updEl.innerText='Showing last saved market reference rate ('+fxUpdatedAt+'); checking for latest data.';
     if(calcRateValue)calcRateValue.innerText='1 '+cur+' = '+(Number.isFinite(targetRate)?targetRate.toLocaleString('en-US',{maximumFractionDigits:4}):'—')+' '+target;
-    if(calcUpdated)calcUpdated.innerText='Market rate date: '+fxUpdatedAt+'\\nSource: currency-converter.live observed market reference feed.';
+    if(calcUpdated)calcUpdated.innerText='Market rate date: '+fxUpdatedAt+'\\nSource: '+(payload.quotes?.INR?.status==='daily'?'CurrencyFreaks Open Rates daily reference':'currency-converter.live observed market reference feed')+'.';
     render();
   }else if(fxLastGoodCurrency===cur&&fxRatesByCode&&Number(fxRatesByCode.INR)>0){
     cacheShown=true;
@@ -1313,10 +1313,24 @@ async function loadFxRate(){
     if(netInrEl&&(!netInrEl.innerText||/^(Loading…|Loading rate…|Rate unavailable)$/i.test(netInrEl.innerText.trim())))netInrEl.innerText='Loading rate…';
   }
   try{
-    let response=await fetch('https://currency-converter.live/api/v1/rates?base=KWD',{method:'GET',cache:'no-store',mode:'cors',headers:{'Accept':'application/json'}});
-    if(!response.ok)throw new Error('Primary market feed HTTP '+response.status);
-    if(!response.ok)throw new Error('Live market feed HTTP '+response.status);
-    const json=await response.json();
+    let json=null;
+    try{
+      const primaryResponse=await fetch('https://currency-converter.live/api/v1/rates?base=KWD',{method:'GET',cache:'no-store',mode:'cors',headers:{'Accept':'application/json'}});
+      if(!primaryResponse.ok)throw new Error('Primary market feed HTTP '+primaryResponse.status);
+      json=await primaryResponse.json();
+      const primaryData=json&&json.data?json.data:json;
+      if(!primaryData||!primaryData.rates||!Number(primaryData.rates.INR))throw new Error('Primary feed has no KWD/INR rate');
+    }catch(primaryError){
+      const backupResponse=await fetch('https://open-rates.currencyfreaks.com/rates',{method:'GET',cache:'no-store',mode:'cors',headers:{'Accept':'application/json'}});
+      if(!backupResponse.ok)throw new Error('Market feeds unavailable (backup HTTP '+backupResponse.status+'): '+primaryError.message);
+      const backupData=await backupResponse.json();
+      const usdRates=backupData&&backupData.rates?backupData.rates:null;
+      const usdPerKwd=Number(usdRates&&usdRates.KWD);
+      if(!usdRates||!Number.isFinite(usdPerKwd)||usdPerKwd<=0||!Number(usdRates.INR))throw new Error('Backup reference feed has no usable KWD/INR quote');
+      const kwdRates={};
+      Object.entries(usdRates).forEach(([code,value])=>{const n=Number(value)/usdPerKwd;if(Number.isFinite(n)&&n>0)kwdRates[code]=n;});
+      json={success:true,data:{base:'KWD',generated_at:backupData.date||'Latest daily reference',quotes:{INR:{as_of:backupData.date||'Latest daily reference',status:'daily'}},rates:kwdRates},source:'CurrencyFreaks Open Rates daily reference'};
+    }
     const payload=json&&json.data?json.data:json;
     if(json&&json.success===false)throw new Error(json.error||'Live market feed reported an error');
     const kwdRates={KWD:1};
@@ -1351,7 +1365,7 @@ async function loadFxRate(){
     populateTargetCurrencies(rates);
     const target=document.getElementById('targetCurrencyInp')?.value||'INR',targetRate=Number(rates[target]);
     if(rateEl)rateEl.innerText='1 '+cur+' = ₹ '+fxRate.toLocaleString('en-IN',{maximumFractionDigits:4});
-    if(updEl)updEl.innerText='Observed market quote · '+fxUpdatedAt+(payload.quotes?.INR?.status==='delayed'?' · INR quote delayed':' · refreshed feed');
+    if(updEl)updEl.innerText=(payload.quotes?.INR?.status==='daily'?'Daily reference rate':'Observed market quote')+' · '+fxUpdatedAt+(payload.quotes?.INR?.status==='delayed'?' · INR quote delayed':'');
     if(calcRateValue)calcRateValue.innerText='1 '+cur+' = '+(Number.isFinite(targetRate)?targetRate.toLocaleString('en-US',{maximumFractionDigits:4}):'—')+' '+target;
     if(calcUpdated)calcUpdated.innerText='Market rate date: '+fxUpdatedAt+'\\nSource: currency-converter.live observed market reference feed.';
     render();
