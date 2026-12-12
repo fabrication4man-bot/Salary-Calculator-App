@@ -700,7 +700,7 @@ function saveCfg(){
   localStorage.setItem('gulf_cfg_v5',JSON.stringify(cfg));render();
   if(previousCurrency!==cfg.currency && typeof refreshGccHolidays==='function') refreshGccHolidays(false);
   loadFxRate();
-if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.log('Offline cache setup failed', err))); }
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(err => console.log('Offline cache setup failed', err))); }
 }
 function setMode(md){
   qMode=md;
