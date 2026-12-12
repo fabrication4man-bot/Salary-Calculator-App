@@ -247,18 +247,6 @@ body.has-app-nav{padding-bottom:72px!important}
 @media(max-width:380px){.new-dash-content{padding:9px}.new-dash-brand h1{font-size:.94rem}.salary-overview{grid-template-columns:1fr 1.1fr}.net-salary-card{padding:10px 8px}.attendance-overview b{font-size:1.05rem}.new-dash-tile{min-height:102px;padding:9px}}
 
 
-/* Exchange Finder module */
-.exchange-screen{display:none;max-width:480px;margin:0 auto;padding:8px 0 24px}
-.exchange-head{background:linear-gradient(135deg,#082747,#12634e);color:#fff;padding:16px;border-radius:16px;margin-bottom:12px}
-.exchange-head h2{margin:0;font-size:1.15rem}.exchange-head p{margin:5px 0 0;color:#d6eee4;font-size:.75rem;line-height:1.4}
-.exchange-panel{background:#fff;border:1px solid #dce4ef;border-radius:15px;padding:14px;margin-bottom:11px;box-shadow:0 3px 10px rgba(11,31,66,.045)}
-.exchange-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.exchange-field label{display:block;font-size:.7rem;font-weight:800;color:#64748b;margin-bottom:5px}.exchange-field select,.exchange-field input{width:100%;padding:11px 9px;border:1.5px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font-size:.88rem;font-weight:750;min-width:0}
-.exchange-action{width:100%;border:0;border-radius:11px;padding:12px;background:linear-gradient(135deg,#0b6849,#13865e);color:#fff;font-weight:850;font-size:.9rem;margin-top:12px}
-.exchange-empty{border:1px dashed #b8c9d8;background:#f8fafc;border-radius:12px;padding:15px;text-align:center;color:#475569;font-size:.78rem;line-height:1.5}
-.exchange-empty strong{display:block;color:#10294a;font-size:.88rem;margin-bottom:5px}.exchange-meta{font-size:.68rem;color:#64748b;line-height:1.45;margin-top:9px}
-.exchange-back{border:1px solid #cbd5e1;background:#fff;color:#163d70;padding:9px 12px;border-radius:10px;font-weight:800;margin-bottom:10px}
-@media(max-width:380px){.exchange-fields{grid-template-columns:1fr}.exchange-screen{padding-left:2px;padding-right:2px}}
-
 </style>
 </head>
 <body class="app-home-mode">
@@ -317,31 +305,12 @@ body.has-app-nav{padding-bottom:72px!important}
     <div class="new-dash-grid">
       <button type="button" class="new-dash-tile tile-green" onclick="openMonthFromDashboard()"><span>▦</span><strong>Attendance &amp; Salary Calendar</strong><small>Attendance, OT, salary calculation &amp; reports</small></button>
       <button type="button" class="new-dash-tile tile-purple" onclick="openAllWorkNotes()"><span>✎</span><strong>Work Notes</strong><small>Daily work &amp; site remarks</small></button>
-      <button type="button" class="new-dash-tile tile-cyan" onclick="openExchangeFinder()"><span>⇄</span><strong>Exchange Finder</strong><small>Compare Top 5 exchange payouts</small></button>
       <button type="button" class="new-dash-tile tile-gold" onclick="openLeaveDashboard()"><span>▤</span><strong>Leave &amp; Final Settlement</strong><small>Leave balance and settlement details</small></button>
     </div>
 
   </div>
 </section>
 
-
-<section class="exchange-screen" id="exchangeFinderScreen">
-  <button type="button" class="exchange-back" onclick="closeExchangeFinder()">← Back to Dashboard</button>
-  <div class="exchange-head"><h2>⇄ Exchange Finder</h2><p>Find the 5 providers offering the highest final payout after transfer fees.</p></div>
-  <div class="exchange-panel">
-    <div class="exchange-fields">
-      <div class="exchange-field"><label for="exchangeSendCountry">Sending Country</label><select id="exchangeSendCountry"><option value="KWD">🇰🇼 Kuwait (KWD)</option><option value="SAR">🇸🇦 Saudi Arabia (SAR)</option><option value="AED">🇦🇪 UAE (AED)</option><option value="QAR">🇶🇦 Qatar (QAR)</option><option value="BHD">🇧🇭 Bahrain (BHD)</option><option value="OMR">🇴🇲 Oman (OMR)</option></select></div>
-      <div class="exchange-field"><label for="exchangeReceiveCountry">Receiving Country</label><select id="exchangeReceiveCountry"><option value="INR">🇮🇳 India (INR)</option><option value="NPR">🇳🇵 Nepal (NPR)</option><option value="BDT">🇧🇩 Bangladesh (BDT)</option><option value="PKR">🇵🇰 Pakistan (PKR)</option><option value="LKR">🇱🇰 Sri Lanka (LKR)</option><option value="PHP">🇵🇭 Philippines (PHP)</option><option value="EGP">🇪🇬 Egypt (EGP)</option><option value="IDR">🇮🇩 Indonesia (IDR)</option><option value="USD">🇺🇸 USA (USD)</option></select></div>
-      <div class="exchange-field" style="grid-column:1/-1"><label for="exchangeSendAmount">Amount to Send</label><input id="exchangeSendAmount" type="number" min="0.001" step="0.001" value="100" inputmode="decimal" placeholder="Enter amount"></div>
-    </div>
-    <button type="button" class="exchange-action" onclick="prepareExchangeSearch()">Compare Exchange Rates</button>
-    <div class="exchange-meta">The Top 5 will be ranked by final recipient payout after fees, not by headline exchange rate alone.</div>
-  </div>
-  <div class="exchange-panel"><div class="sec-hdr"><span class="sec-title">Top 5 Exchange Providers</span><span class="rate-pill">Feeds pending</span></div>
-    <div class="exchange-empty" id="exchangeFinderStatus"><strong>Live provider feeds are not connected yet</strong>We will show verified rates, transfer fees, final payout and last-updated time here. No estimated or invented rates will be displayed.</div>
-    <div class="exchange-meta">Auto-refresh is planned for connected provider feeds. The app will show the actual quote timestamp; checking every few minutes does not mean providers publish a new rate every few minutes.</div>
-  </div>
-</section>
 
 <nav class="app-bottom-nav" id="appBottomNav" aria-label="Main navigation">
   <button type="button" data-tab="dashboard" onclick="navigateGulfTab('dashboard')">⌂<small>Dashboard</small></button>
@@ -1663,7 +1632,7 @@ function setLegacyInterfaceVisible(visible){
   if(header)header.style.setProperty('display',visible?'block':'none','important');
   if(wrap)wrap.style.setProperty('display',visible?'block':'none','important');
 }
-function hideDashScreens(){['individualDashboard','monthDetail','notesDashboard','exchangeFinderScreen'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none';});}
+function hideDashScreens(){['individualDashboard','monthDetail','notesDashboard'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none';});}
 function loadDashboardProfile(){
   const p=readJsonKey(APP_PROFILE_KEY,{});
   const name=document.getElementById('dashProfileName'),meta=document.getElementById('dashProfileMeta'),img=document.getElementById('dashProfilePhoto'),currency=document.getElementById('dashCurrency');
@@ -1697,41 +1666,6 @@ function updateDashboardOverview(){
   put('dashPresentCount',String(present));put('dashAbsentCount',String(absent));put('dashSickDays',String(sick));
   put('dashOtHours',totalOT.toFixed(1));put('dashNormalOtHours',normalOT.toFixed(1));
   put('dashFridayOtHours',fridayOT.toFixed(1));put('dashHolidayOtHours',holidayOT.toFixed(1));
-}
-
-const EXCHANGE_FINDER_PREF_KEY='gulf_exchange_finder_prefs_v1';
-function openExchangeFinder(push=true){
-  setGulfNav('dashboard');appMode='exchange';
-  document.body.classList.remove('app-home-mode','app-team-mode','month-detail-mode','leave-mode','individual-mode');
-  setLegacyInterfaceVisible(false);
-  ['individualDashboard','monthDetail','notesDashboard','teamView','appModeBar'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
-  const screen=document.getElementById('exchangeFinderScreen');if(screen)screen.style.display='block';
-  try{const p=JSON.parse(localStorage.getItem(EXCHANGE_FINDER_PREF_KEY)||'{}');if(p.send)document.getElementById('exchangeSendCountry').value=p.send;if(p.receive)document.getElementById('exchangeReceiveCountry').value=p.receive;if(p.amount)document.getElementById('exchangeSendAmount').value=p.amount;}catch(e){}
-  if(push)history.pushState({gulfMode:'exchange'},'',location.href.split('#')[0]+'#exchange');window.scrollTo(0,0);
-}
-function closeExchangeFinder(){const screen=document.getElementById('exchangeFinderScreen');if(screen)screen.style.display='none';openIndividualDashboard(false);history.replaceState({gulfMode:'individual'},'',location.href.split('#')[0]+'#individual');}
-function prepareExchangeSearch(){
-  const send=document.getElementById('exchangeSendCountry').value,receive=document.getElementById('exchangeReceiveCountry').value,amount=Number(document.getElementById('exchangeSendAmount').value);
-  if(!Number.isFinite(amount)||amount<=0){alert('Please enter a valid sending amount.');return;}
-  try{localStorage.setItem(EXCHANGE_FINDER_PREF_KEY,JSON.stringify({send,receive,amount}));}catch(e){}
-  const box=document.getElementById('exchangeFinderStatus');if(!box)return;
-  const money=(n,d=2)=>Number(n).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
-  if(send==='KWD'&&receive==='INR'){
-    const rate=296.251, gross=amount*rate;
-    box.innerHTML='<strong>Available reference quote — National Exchange Kuwait</strong>'+
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;text-align:left">'+
-      '<div><small>Published transfer rate</small><b style="display:block;font-size:1.15rem">₹'+money(rate,3)+' / KWD</b></div>'+
-      '<div><small>Gross amount before fees</small><b style="display:block;font-size:1.15rem">₹'+money(gross)+'</b></div></div>'+
-      '<p style="margin:8px 0">Source rate updated 10 Dec 2026. Transfer fee is not published with this quote, so final recipient payout cannot yet be confirmed and this provider is <b>not ranked</b>.</p>'+
-      '<p style="margin:8px 0"><a href="https://www.neckuwait.com/" target="_blank" rel="noopener">National Exchange official rates</a> · '+
-      '<a href="https://kiecokw.com/" target="_blank" rel="noopener">KIECO quote</a> · '+
-      '<a href="https://www.westernunion.com/kw/en/send-money-to-india.html" target="_blank" rel="noopener">Western Union live quote</a></p>'+
-      '<small>Selected corridor: KWD → INR · Amount: '+money(amount,3)+' KWD. Check the provider quote before transferring. The published rate may change.</small>';
-  }else{
-    box.innerHTML='<strong>No verified live quote is connected for this corridor yet</strong>'+
-      '<p style="margin:10px 0">Selected corridor: '+send+' → '+receive+' · Amount: '+money(amount,3)+' '+send+'. We are not showing estimated provider rates or a fabricated Top 5. Provider-specific rate and fee confirmation is required before ranking.</p>'+
-      '<p><a href="https://www.neckuwait.com/" target="_blank" rel="noopener">National Exchange Kuwait</a> · <a href="https://kiecokw.com/" target="_blank" rel="noopener">KIECO Kuwait</a></p>';
-  }
 }
 
 function monthKey(y,m){return y+'-'+(m+1);}
@@ -1885,7 +1819,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   setGulfNav('dashboard');
   const route=location.hash||'';
   if(route==='#team'){openAppMode('team',false);return;}
-  if(route==='#exchange'){openExchangeFinder(false);return;}
   if(route==='#notes'){openAllWorkNotes(false);return;}
   if(route==='#leave'){openLeaveDashboard(false);return;}
   const monthMatch=route.match(/^#month-(\d{4})-(\d{1,2})$/);
