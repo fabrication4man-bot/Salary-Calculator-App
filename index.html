@@ -1714,7 +1714,24 @@ function prepareExchangeSearch(){
   const send=document.getElementById('exchangeSendCountry').value,receive=document.getElementById('exchangeReceiveCountry').value,amount=Number(document.getElementById('exchangeSendAmount').value);
   if(!Number.isFinite(amount)||amount<=0){alert('Please enter a valid sending amount.');return;}
   try{localStorage.setItem(EXCHANGE_FINDER_PREF_KEY,JSON.stringify({send,receive,amount}));}catch(e){}
-  const box=document.getElementById('exchangeFinderStatus');if(box)box.innerHTML='<strong>Selection saved — provider data setup is next</strong>Selected corridor: '+send+' → '+receive+'. We will only rank providers after verified rate and fee feeds are connected.';
+  const box=document.getElementById('exchangeFinderStatus');if(!box)return;
+  const money=(n,d=2)=>Number(n).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+  if(send==='KWD'&&receive==='INR'){
+    const rate=296.251, gross=amount*rate;
+    box.innerHTML='<strong>Available reference quote — National Exchange Kuwait</strong>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;text-align:left">'+
+      '<div><small>Published transfer rate</small><b style="display:block;font-size:1.15rem">₹'+money(rate,3)+' / KWD</b></div>'+
+      '<div><small>Gross amount before fees</small><b style="display:block;font-size:1.15rem">₹'+money(gross)+'</b></div></div>'+
+      '<p style="margin:8px 0">Source rate updated 10 Dec 2026. Transfer fee is not published with this quote, so final recipient payout cannot yet be confirmed and this provider is <b>not ranked</b>.</p>'+
+      '<p style="margin:8px 0"><a href="https://www.neckuwait.com/" target="_blank" rel="noopener">National Exchange official rates</a> · '+
+      '<a href="https://kiecokw.com/" target="_blank" rel="noopener">KIECO quote</a> · '+
+      '<a href="https://www.westernunion.com/kw/en/send-money-to-india.html" target="_blank" rel="noopener">Western Union live quote</a></p>'+
+      '<small>Selected corridor: KWD → INR · Amount: '+money(amount,3)+' KWD. Check the provider quote before transferring. The published rate may change.</small>';
+  }else{
+    box.innerHTML='<strong>No verified live quote is connected for this corridor yet</strong>'+
+      '<p style="margin:10px 0">Selected corridor: '+send+' → '+receive+' · Amount: '+money(amount,3)+' '+send+'. We are not showing estimated provider rates or a fabricated Top 5. Provider-specific rate and fee confirmation is required before ranking.</p>'+
+      '<p><a href="https://www.neckuwait.com/" target="_blank" rel="noopener">National Exchange Kuwait</a> · <a href="https://kiecokw.com/" target="_blank" rel="noopener">KIECO Kuwait</a></p>';
+  }
 }
 
 function monthKey(y,m){return y+'-'+(m+1);}
