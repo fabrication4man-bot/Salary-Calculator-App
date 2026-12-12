@@ -1297,7 +1297,7 @@ async function loadFxRate(){
     if(rateEl)rateEl.innerText='1 '+cur+' = ₹ '+fxRate.toLocaleString('en-IN',{maximumFractionDigits:4});
     if(updEl)updEl.innerText='Showing last saved market reference rate ('+fxUpdatedAt+'); checking for latest data.';
     if(calcRateValue)calcRateValue.innerText='1 '+cur+' = '+(Number.isFinite(targetRate)?targetRate.toLocaleString('en-US',{maximumFractionDigits:4}):'—')+' '+target;
-    if(calcUpdated)calcUpdated.innerText='Market rate date: '+fxUpdatedAt+'\\nSource: '+(payload.quotes?.INR?.status==='daily'?'CurrencyFreaks Open Rates daily reference':'currency-converter.live observed market reference feed')+'.';
+    if(calcUpdated)calcUpdated.innerText='Market rate date: '+fxUpdatedAt+'\\nSource: '+(cached.source||'Saved market reference rate')+'.';
     render();
   }else if(fxLastGoodCurrency===cur&&fxRatesByCode&&Number(fxRatesByCode.INR)>0){
     cacheShown=true;
