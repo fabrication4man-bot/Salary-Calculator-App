@@ -103,7 +103,7 @@
         accrued+=daysBetween(cursor,end)/Math.max(1,daysBetween(cursor,next))*rate;
         cursor=end;
       }
-      if(country==='KWD'&&months<9){eligible=false;reason='nine-month-service-threshold';}
+      if(country==='KWD'&&months<6){eligible=false;reason='six-month-service-threshold';}
       if(country==='OMR'&&months<6){eligible=false;reason='six-month-service-threshold';}
     }
     accrued=Math.round(accrued*100)/100;
@@ -112,8 +112,8 @@
   }
   function runAnnualLeaveTests(){
     const tests=[
-      {name:'Kuwait before 9 months unavailable',input:{currency:'KWD',joiningDate:'2026-01-01',asOf:'2026-08-31'},expected:0},
-      {name:'Kuwait after 9 months accrues',input:{currency:'KWD',joiningDate:'2026-01-01',asOf:'2026-10-01'},expected:22.44},
+      {name:'Kuwait before 6 months unavailable',input:{currency:'KWD',joiningDate:'2026-01-01',asOf:'2026-06-30'},expected:0},
+      {name:'Kuwait after 9 months accrues',input:{currency:'KWD',joiningDate:'2026-01-01',asOf:'2026-07-01'},expected:14.79},
       {name:'UAE before 6 months unavailable',input:{currency:'AED',joiningDate:'2026-01-01',asOf:'2026-06-30'},expected:0},
       {name:'UAE 8 completed months',input:{currency:'AED',joiningDate:'2026-01-01',asOf:'2026-09-01'},expected:16},
       {name:'Qatar before 1 year unavailable',input:{currency:'QAR',joiningDate:'2025-01-01',asOf:'2025-12-31'},expected:0},
