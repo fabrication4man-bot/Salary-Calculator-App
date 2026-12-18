@@ -999,7 +999,7 @@ function getPrintQrDataUrl(){
 }
 function getVacationData(){
   const val=id=>document.getElementById(id).value;
-  return {entitlement:Math.max(0,Number(val('vacEntitlement'))||0),used:Math.max(0,Number(val('vacUsed'))||0),basic:Math.max(0,Number(val('vacBasic'))||0),salaryDue:Math.max(0,Number(val('vacSalaryDue'))||0),prevOT:Math.max(0,Number(val('vacPrevOT'))||0),currentOT:Math.max(0,Number(val('vacCurrentOT'))||0),other:Number(val('vacOther'))||0,deduct:Math.max(0,Number(val('vacDeduct'))||0),start:val('vacStart'),rejoin:val('vacReturn'),endDate:val('vacEndDate'),endReason:val('vacEndReason')||'employer'};
+  return {entitlement:Math.max(0,Number(val('vacEntitlement'))||0),used:Math.max(0,Number(val('vacUsed'))||0),basic:Math.max(0,Number(val('vacBasic'))||Number(cfg.basic)||0),salaryDue:Math.max(0,Number(val('vacSalaryDue'))||0),prevOT:Math.max(0,Number(val('vacPrevOT'))||0),currentOT:Math.max(0,Number(val('vacCurrentOT'))||0),other:Number(val('vacOther'))||0,deduct:Math.max(0,Number(val('vacDeduct'))||0),start:val('vacStart'),rejoin:val('vacReturn'),endDate:val('vacEndDate'),endReason:val('vacEndReason')||'employer'};
 }
 function syncAnnualLeaveEntitlement(){
   const profile=readJsonKey('gulf_profile_v1',{});
@@ -1012,6 +1012,7 @@ function syncAnnualLeaveEntitlement(){
 function updateVacationTotals(){
   syncAnnualLeaveEntitlement();
   const v=getVacationData(),remaining=Math.max(0,v.entitlement-v.used),leavePay=v.basic/30*remaining,profile=readJsonKey(APP_PROFILE_KEY,{}),endDate=v.endDate||(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})(),eos=window.GulfPayrollEngine?.calculateEndOfService?window.GulfPayrollEngine.calculateEndOfService({currency:cfg.currency||'KWD',employmentLaw:profile.kuwaitEmploymentLaw||'private-sector',joiningDate:profile.joiningDate,endDate,basic:v.basic||cfg.basic,allowance:cfg.allow,reason:v.endReason||'employer'}):{supported:false,amount:0,note:'Calculator unavailable'};
+  if(!v.endDate){const dateInput=document.getElementById('vacEndDate');if(dateInput)dateInput.value=endDate;}
   const total=v.salaryDue+leavePay+eos.amount+v.prevOT+v.currentOT+v.other-v.deduct,cur=cfg.currency||'KWD';
   document.getElementById('vacRemaining').textContent=remaining.toFixed(2)+' days';
   document.getElementById('vacLeavePay').textContent=leavePay.toFixed(3)+' '+cur;
