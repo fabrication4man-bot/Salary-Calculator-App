@@ -380,6 +380,8 @@ body.has-app-nav{padding-bottom:72px!important}
       <div><label>Employee ID (optional)</label><input id="basicDashId" type="text" maxlength="60" placeholder="Employee ID"></div>
       <div><label>Designation</label><input id="basicDashDesignation" type="text" maxlength="80" placeholder="Designation"></div>
       <div><label>Company (optional)</label><input id="basicDashCompany" type="text" maxlength="100" placeholder="Company / Contractor"></div>
+      <div><label>Employment Joining Date</label><input id="basicDashJoiningDate" type="date"><small style="display:block;color:#64748b;font-size:.68rem;margin-top:3px">Used to calculate country-specific sick-leave eligibility and service-year limits.</small></div>
+      <div><label>UAE Probation End Date (UAE only, optional)</label><input id="basicDashProbationEnd" type="date"><small style="display:block;color:#64748b;font-size:.68rem;margin-top:3px">If blank, the app assumes the maximum 6-month probation period.</small></div>
       <div><label>Country / Salary Currency</label><select id="basicDashCurrency"><option value="KWD">Kuwait (KWD)</option><option value="SAR">Saudi (SAR)</option><option value="AED">UAE (AED)</option><option value="QAR">Qatar (QAR)</option><option value="OMR">Oman (OMR)</option><option value="BHD">Bahrain (BHD)</option></select></div>
       <div><label>Basic Salary</label><input id="basicDashBasic" type="number" min="0" step="0.001"></div>
       <div><label>Allowance</label><input id="basicDashAllow" type="number" min="0" step="0.001"></div>
@@ -730,15 +732,49 @@ function sickTierFraction(index,country){
   }
   return 0;
 }
+function sickDateAddYears(dateString,years){
+  const [yy,mm,dd]=dateString.split('-').map(Number);
+  const date=new Date(Date.UTC(yy,mm-1,dd));
+  date.setUTCFullYear(date.getUTCFullYear()+years);
+  if(date.getUTCMonth()!==mm-1)date.setUTCDate(0);
+  return date.toISOString().slice(0,10);
+}
+function sickDateAddMonths(dateString,months){
+  const [yy,mm,dd]=dateString.split('-').map(Number);
+  const date=new Date(Date.UTC(yy,mm-1,1));
+  date.setUTCMonth(date.getUTCMonth()+months);
+  const lastDay=new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+1,0)).getUTCDate();
+  date.setUTCDate(Math.min(dd,lastDay));
+  return date.toISOString().slice(0,10);
+}
 function getSickFractionForKey(key){
-  let [yr,mo,day]=key.split('-').map(Number), prior=0;
-  Object.keys(db).forEach(k=>{
-    if(k===key)return;
-    let parts=k.split('-').map(Number);
-    if(parts.length===3 && parts[0]===yr && db[k] && db[k].status==='sick' &&
-       (parts[1]<mo || (parts[1]===mo && parts[2]<day))) prior++;
-  });
-  return sickTierFraction(prior+1,cfg.currency||'KWD');
+  const country=cfg.currency||'KWD';
+  const profile=readJsonKey('gulf_profile_v1',{});
+  const joiningDate=profile.joiningDate||'';
+  if(!/^\d{4}-\d{1,2}-\d{1,2}$/.test(key))return sickTierFraction(1,country);
+  // Existing profiles without a joining date retain the previous calendar-year calculation.
+  let periodStart=joiningDate||key.slice(0,4)+'-01-01';
+  if(joiningDate&&key<joiningDate)return 0;
+  if(joiningDate){while(sickDateAddYears(periodStart,1)<=key)periodStart=sickDateAddYears(periodStart,1);}
+  if((country==='QAR'||country==='BHD')&&joiningDate&&key<sickDateAddMonths(joiningDate,3))return 0;
+  if(country==='AED'&&joiningDate){
+    const probationEnd=profile.probationEndDate||sickDateAddMonths(joiningDate,6);
+    if(key<probationEnd)return 0;
+  }
+  const sickDates=Object.keys(db).filter(k=>/^\d{4}-\d{1,2}-\d{1,2}$/.test(k)&&db[k]&&db[k].status==='sick'&&k<=key).sort((a,b)=>a.localeCompare(b));
+  let prior=0;
+  if(country==='SAR'){
+    // Saudi Arabia's one-year sick-leave period begins on the date of the first sick leave.
+    let anchor='';
+    for(const sickDate of sickDates){
+      if(!anchor||sickDate>=sickDateAddYears(anchor,1))anchor=sickDate;
+      if(sickDate===key)break;
+    }
+    prior=sickDates.filter(d=>d>=anchor&&d<key).length;
+  }else{
+    prior=sickDates.filter(d=>d>=periodStart&&d<key).length;
+  }
+  return sickTierFraction(prior+1,country);
 }
 
 // PWA install helper. A normal browser tab always shows the URL bar.
@@ -1765,6 +1801,8 @@ function openBasicDetails(){
   document.getElementById('basicDashId').value=localStorage.getItem('gulf_employee_id_v1')||p.employeeId||'';
   document.getElementById('basicDashDesignation').value=p.designation||'';
   document.getElementById('basicDashCompany').value=p.company||'';
+  document.getElementById('basicDashJoiningDate').value=p.joiningDate||'';
+  document.getElementById('basicDashProbationEnd').value=p.probationEndDate||'';
   document.getElementById('basicDashCurrency').value=cfg.currency||'KWD';
   document.getElementById('basicDashBasic').value=cfg.basic||0;
   document.getElementById('basicDashAllow').value=cfg.allow||0;
@@ -1780,11 +1818,13 @@ function saveBasicDetails(){
   const id=document.getElementById('basicDashId').value.trim();
   const designation=document.getElementById('basicDashDesignation').value.trim();
   const company=document.getElementById('basicDashCompany').value.trim();
+  const joiningDate=document.getElementById('basicDashJoiningDate').value||'';
+  const probationEndDate=document.getElementById('basicDashProbationEnd').value||'';
   const currency=document.getElementById('basicDashCurrency').value||'KWD';
   const basic=Math.max(0,Number(document.getElementById('basicDashBasic').value)||0);
   const allow=Number(document.getElementById('basicDashAllow').value)||0;
   const oldProfile=readJsonKey(APP_PROFILE_KEY,{});
-  const profile={...oldProfile,name,employeeId:id,designation,company,photo:basicProfilePhotoDraft||''};
+  const profile={...oldProfile,name,employeeId:id,designation,company,joiningDate,probationEndDate,photo:basicProfilePhotoDraft||''};
   saveJsonKey(APP_PROFILE_KEY,profile);
   localStorage.setItem('gulf_employee_name_v1',name);
   localStorage.setItem('gulf_employee_id_v1',id);
