@@ -1,9 +1,10 @@
 
-const CACHE_NAME = 'gulf-salary-app-v2026-12-18-01';
+const CACHE_NAME = 'gulf-salary-app-v2026-12-18-02';
 
 const APP_FILES = [
   './',
   './index.html',
+  './payroll-engine.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
