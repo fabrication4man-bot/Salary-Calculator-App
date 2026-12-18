@@ -256,6 +256,14 @@ body.has-app-nav{padding-bottom:72px!important}
 @media(max-width:380px){.new-dash-content{padding:9px}.new-dash-brand h1{font-size:.94rem}.salary-overview{grid-template-columns:1fr 1.1fr}.net-salary-card{padding:10px 8px}.attendance-overview b{font-size:1.05rem}.new-dash-tile{min-height:102px;padding:9px}}
 
 
+
+/* Keep the Basic Details dialog above the fixed bottom navigation.
+   The dialog itself scrolls on short mobile screens so Save Details remains reachable. */
+#basicDetailsModal{z-index:1200;padding:14px 14px calc(14px + env(safe-area-inset-bottom));}
+#basicDetailsModal .profile-modal{max-height:calc(100dvh - 28px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+@supports not (height:100dvh){
+  #basicDetailsModal .profile-modal{max-height:calc(100vh - 28px - env(safe-area-inset-bottom));}
+}
 </style>
 </head>
 <body class="app-home-mode">
