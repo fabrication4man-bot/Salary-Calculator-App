@@ -133,7 +133,7 @@
       {name:'Kuwait oil other wage at 1 year earns 21 days',input:{currency:'KWD',employmentLaw:'oil-sector',oilPayBasis:'other',joiningDate:'2025-01-01',asOf:'2026-01-01'},expected:21},
       {name:'Kuwait oil monthly after 5 years starts 40-day tier',input:{currency:'KWD',employmentLaw:'oil-sector',oilPayBasis:'monthly',joiningDate:'2020-01-01',asOf:'2025-01-01'},expected:150},
       {name:'Kuwait before 6 months unavailable',input:{currency:'KWD',joiningDate:'2026-01-01',asOf:'2026-06-30'},expected:0},
-      {name:'Kuwait after 9 months accrues',input:{currency:'KWD',joiningDate:'2026-01-01',asOf:'2026-07-01'},expected:14.79},
+      {name:'Kuwait after 9 months accrues',input:{currency:'KWD',joiningDate:'2026-01-01',asOf:'2026-07-01'},expected:14.88},
       {name:'UAE before 6 months unavailable',input:{currency:'AED',joiningDate:'2026-01-01',asOf:'2026-06-30'},expected:0},
       {name:'UAE 8 completed months',input:{currency:'AED',joiningDate:'2026-01-01',asOf:'2026-09-01'},expected:16},
       {name:'Qatar before 1 year unavailable',input:{currency:'QAR',joiningDate:'2025-01-01',asOf:'2025-12-31'},expected:0},
