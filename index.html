@@ -1674,8 +1674,16 @@ function loadDashboardProfile(){
 function updateDashboardOverview(){
   const put=(id,value)=>{const el=document.getElementById(id);if(el)el.innerText=value;};
   const cur=cfg.currency||'KWD';
-  const salary=document.getElementById('topSal');
-  put('dashSalaryValue',salary?.innerText||('0.000 '+cur));
+  let dashboardNet=0;
+  try{
+    const dashboardPayroll=window.GulfPayrollEngine.calculateMonth({cfg,db,year:y,month:m,getSickFractionForKey,defaultStatus:defSt});
+    dashboardNet=Number(dashboardPayroll.net)||0;
+  }catch(error){
+    const salary=document.getElementById('topSal');
+    const match=(salary?.innerText||'').match(/[0-9]+(?:\\.[0-9]+)?/);
+    dashboardNet=match?Number(match[0]):0;
+  }
+  put('dashSalaryValue',dashboardNet.toFixed(3)+' '+(cur==='KWD'?'KD':cur));
   put('dashSalaryMonth',new Date(y,m,1).toLocaleString('en-US',{month:'long',year:'numeric'})+' • View breakdown');
   put('dashCurrency',cur);
   let present=0,absent=0,sick=0,normalOT=0,fridayOT=0,holidayOT=0;
