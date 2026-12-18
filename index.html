@@ -945,7 +945,7 @@ function escPrint(s){
 function getMonthReportData(){
   const monthNames=["January","February","March","April","May","June","July","August","September","October","November","December"];
   const payroll=window.GulfPayrollEngine.calculateMonth({cfg,db,year:y,month:m,getSickFractionForKey});
-  return {monthName:monthNames[m],year:y,totalDays:payroll.totalDays,cur:payroll.currency,dr:payroll.dailyRate,hr:payroll.hourlyRate,present:payroll.dutyDays,absent:payroll.absentDays,fridays:payroll.fridayDays,sick:payroll.sickDays,normalOT:payroll.normalOT,fridayOT:payroll.fridayOT,holidayOT:payroll.holidayOT,normalPay:payroll.normalOTPay,fridayPay:payroll.fridayOTPay,holidayPay:payroll.holidayOTPay,sickDed:payroll.sickDeduction,sickEarn:payroll.sickEarned,allowance:payroll.earnedAllowance,net:payroll.net,rows:payroll.rows};
+  return {monthName:monthNames[m],year:y,totalDays:payroll.totalDays,cur:payroll.currency,dr:payroll.dailyRate,hr:payroll.hourlyRate,present:payroll.presentDays,annual:payroll.annualLeaveDays,absent:payroll.absentDays,fridays:payroll.fridayDays,sick:payroll.sickDays,normalOT:payroll.normalOT,fridayOT:payroll.fridayOT,holidayOT:payroll.holidayOT,normalPay:payroll.normalOTPay,fridayPay:payroll.fridayOTPay,holidayPay:payroll.holidayOTPay,sickDed:payroll.sickDeduction,sickEarn:payroll.sickEarned,allowance:payroll.earnedAllowance,net:payroll.net,rows:payroll.rows};
 }
 function printDocument(title,bodyHtml){
   const win=window.open('','_blank');
@@ -1106,6 +1106,7 @@ function printSalarySlip(){
     <div class="metric"><div class="label">Present / Holiday Duty Days</div><div class="value">${d.present}</div></div>
     <div class="metric"><div class="label">Absent Days</div><div class="value">${d.absent}</div></div>
     <div class="metric"><div class="label">Sick Leave Days</div><div class="value">${d.sick}</div></div>
+    <div class="metric"><div class="label">Annual Leave Days</div><div class="value">${d.annual}</div></div>
   </div>
   <h2>Salary Breakdown</h2><table class="money"><thead><tr><th>Description</th><th>Amount (${cur})</th></tr></thead><tbody>
   <tr><td>Basic earned (${d.present} duty days × daily rate ${d.dr.toFixed(3)})</td><td>${(d.present*d.dr).toFixed(3)}</td></tr>
