@@ -7,7 +7,7 @@
     const totalDays=new Date(year,month+1,0).getDate();
     const basic=Math.max(0,Number(cfg.basic)||0), allowance=Math.max(0,Number(cfg.allow)||0);
     const currency=cfg.currency||'KWD', dailyRate=basic/26, hourlyRate=dailyRate/8;
-    let presentDays=0,absentDays=0,fridayDays=0,sickDays=0,holidayDays=0,annualLeaveDays=0;
+    let presentDays=0,absentDays=0,fridayDays=0,sickDays=0,holidayDays=0;
     let normalOT=0,fridayOT=0,holidayOT=0,sickDeduction=0,sickEarned=0,hasEntries=false;
     const rows=[];
     for(let day=1;day<=totalDays;day++){
@@ -20,7 +20,6 @@
       else if(status==='absent')absentDays++;
       else if(status==='friday'){fridayDays++;fridayOT+=hours;}
       else if(status==='holiday'){holidayDays++;holidayOT+=hours;}
-      else if(status==='annual'){annualLeaveDays++;}
       else if(status==='sick'){
         sickDays++;
         const fraction=typeof input.getSickFractionForKey==='function'?input.getSickFractionForKey(key):0;
@@ -28,16 +27,16 @@
         sickDeduction+=sickDaily*(1-fraction);
         sickEarned+=sickDaily*fraction;
       }
-      const labels={present:'Present',absent:'Absent',friday:'Friday Duty',holiday:'Holiday Duty',annual:'Annual Leave',sick:'Sick Leave',none:'Blank / Not Marked'};
+      const labels={present:'Present',absent:'Absent',friday:'Friday Duty',holiday:'Holiday Duty',sick:'Sick Leave',none:'Blank / Not Marked'};
       rows.push({day,status:labels[status]||status,hours:hours>0?hours+' h':'—'});
     }
     const normalOTPay=normalOT*hourlyRate*1.25;
     const fridayOTPay=fridayOT*hourlyRate*1.5;
     const holidayOTPay=holidayOT*hourlyRate*2;
-    const dutyDays=presentDays+holidayDays+annualLeaveDays;
+    const dutyDays=presentDays+holidayDays;
     const earnedAllowance=allowance/26*dutyDays;
     const net=hasEntries?Math.max(0,dutyDays*dailyRate+sickEarned+earnedAllowance+normalOTPay+fridayOTPay+holidayOTPay):0;
-    return {version:VERSION,year,month,totalDays,currency,dailyRate,hourlyRate,presentDays,absentDays,fridayDays,sickDays,holidayDays,annualLeaveDays,normalOT,fridayOT,holidayOT,normalOTPay,fridayOTPay,holidayOTPay,sickDeduction,sickEarned,earnedAllowance,dutyDays,hasEntries,net,rows};
+    return {version:VERSION,year,month,totalDays,currency,dailyRate,hourlyRate,presentDays,absentDays,fridayDays,sickDays,holidayDays,normalOT,fridayOT,holidayOT,normalOTPay,fridayOTPay,holidayOTPay,sickDeduction,sickEarned,earnedAllowance,dutyDays,hasEntries,net,rows};
   }
   function runSelfTests(){
     const cfg={basic:260,allow:0,currency:'KWD'};
