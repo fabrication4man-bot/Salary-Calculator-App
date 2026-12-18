@@ -1042,6 +1042,7 @@ function printVacationSettlement(){
   <h2>Settlement Breakdown</h2><table class="money"><thead><tr><th>Description</th><th>Amount (${escPrint(v.cur)})</th></tr></thead><tbody>
   <tr><td>Salary due before leave (entered)</td><td>${v.salaryDue.toFixed(3)}</td></tr>
   <tr><td>Estimated remaining leave pay (basic ÷ 30 × remaining days)</td><td>${v.leavePay.toFixed(3)}</td></tr>
+  <tr><td>End-of-Service Gratuity (estimate)</td><td>${v.eos.amount.toFixed(3)}</td></tr>
   <tr><td>Previous month OT pending</td><td>${v.prevOT.toFixed(3)}</td></tr>
   <tr><td>Current month OT pending</td><td>${v.currentOT.toFixed(3)}</td></tr>
   <tr><td>Other dues</td><td>${v.other.toFixed(3)}</td></tr>
@@ -1487,7 +1488,7 @@ async function loadFxRate(){
   <div class="row"><span>Estimated Leave Pay</span><b id="vacLeavePay">0.000</b></div>
   <div class="row"><span>Estimated End-of-Service Gratuity</span><b id="vacEOS">0.000</b></div>
   <p id="vacEOSNote" class="note" style="margin:6px 0"></p>
-  <div class="tot"><span>Estimated Final Settlement</span><b id="vacTotal">0.000</b></div>
+  <div class="tot"><span>Estimated Final Settlement (if employment ends)</span><b id="vacTotal">0.000</b></div>
   <div class="footer-actions" style="margin-top:10px">
     <button type="button" class="footer-action" onclick="saveVacationData()">Save Vacation Details</button>
     <button type="button" class="footer-action primary" onclick="printVacationSettlement()">Print / Save PDF</button>
