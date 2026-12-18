@@ -98,11 +98,12 @@
       if(country==='KWD'&&input.employmentLaw==='oil-sector'){
         if(months<12){eligible=false;reason='one-year-service-threshold-oil-sector';}
         else{
+          const monthly=input.oilPayBasis!=='other';
+          accrued=monthly?30:21; // First entitlement becomes due on completion of one year.
           cursor=addServiceYear(join);
           while(cursor<asOf){
             const next=addServiceYear(cursor),end=next<asOf?next:asOf;
             const serviceYears=(cursor.getUTCFullYear()-join.getUTCFullYear())-(cursor.getUTCMonth()<join.getUTCMonth()|| (cursor.getUTCMonth()===join.getUTCMonth()&&cursor.getUTCDate()<join.getUTCDate())?1:0);
-            const monthly=input.oilPayBasis!=='other';
             const rate=monthly?(serviceYears>=5?40:30):(serviceYears>=5?30:21);
             accrued+=daysBetween(cursor,end)/Math.max(1,daysBetween(cursor,next))*rate;
             cursor=end;
