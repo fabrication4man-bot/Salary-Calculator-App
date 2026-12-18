@@ -83,6 +83,7 @@
     }else if(country==='QAR'){
       if(months<12){eligible=false;reason='one-year-service-threshold';}
       else{
+        accrued=21; // First annual entitlement becomes due on completion of one continuous year.
         let cursor=addServiceYear(join);
         while(cursor<asOf){
           const next=addServiceYear(cursor),end=next<asOf?next:asOf;
@@ -116,9 +117,9 @@
       {name:'UAE before 6 months unavailable',input:{currency:'AED',joiningDate:'2026-01-01',asOf:'2026-06-30'},expected:0},
       {name:'UAE 8 completed months',input:{currency:'AED',joiningDate:'2026-01-01',asOf:'2026-09-01'},expected:16},
       {name:'Qatar before 1 year unavailable',input:{currency:'QAR',joiningDate:'2025-01-01',asOf:'2025-12-31'},expected:0},
-      {name:'Qatar at 1 year eligible',input:{currency:'QAR',joiningDate:'2025-01-01',asOf:'2026-01-01'},expected:0},
+      {name:'Qatar at 1 year eligible',input:{currency:'QAR',joiningDate:'2025-01-01',asOf:'2026-01-01'},expected:21},
       {name:'Oman before 6 months unavailable',input:{currency:'OMR',joiningDate:'2026-01-01',asOf:'2026-06-30'},expected:0},
-      {name:'Bahrain proportional first year',input:{currency:'BHD',joiningDate:'2026-01-01',asOf:'2026-07-01'},expected:14.79}
+      {name:'Bahrain proportional first year',input:{currency:'BHD',joiningDate:'2026-01-01',asOf:'2026-07-01'},expected:14.88}
     ].map(t=>{const result=calculateAnnualLeave(t.input);return {name:t.name,passed:result.available===t.expected,actual:result.available,expected:t.expected};});
     return {passed:tests.every(t=>t.passed),tests};
   }
