@@ -381,8 +381,8 @@ body.has-app-nav{padding-bottom:72px!important}
       <div><label>Designation</label><input id="basicDashDesignation" type="text" maxlength="80" placeholder="Designation"></div>
       <div><label>Company (optional)</label><input id="basicDashCompany" type="text" maxlength="100" placeholder="Company / Contractor"></div>
       <div><label>Employment Joining Date</label><input id="basicDashJoiningDate" type="date"><small style="display:block;color:#64748b;font-size:.68rem;margin-top:3px">Used to calculate country-specific sick-leave eligibility and service-year limits.</small></div>
-      <div><label>UAE Probation End Date (UAE only, optional)</label><input id="basicDashProbationEnd" type="date"><small style="display:block;color:#64748b;font-size:.68rem;margin-top:3px">If blank, the app assumes the maximum 6-month probation period.</small></div>
-      <div><label>Country / Salary Currency</label><select id="basicDashCurrency"><option value="KWD">Kuwait (KWD)</option><option value="SAR">Saudi (SAR)</option><option value="AED">UAE (AED)</option><option value="QAR">Qatar (QAR)</option><option value="OMR">Oman (OMR)</option><option value="BHD">Bahrain (BHD)</option></select></div>
+      <div id="uaeProbationField" style="display:none"><label>UAE Probation End Date (UAE only, optional)</label><input id="basicDashProbationEnd" type="date"><small style="display:block;color:#64748b;font-size:.68rem;margin-top:3px">If blank, the app assumes the maximum 6-month probation period.</small></div>
+      <div><label>Country / Salary Currency</label><select id="basicDashCurrency" onchange="updateCountrySpecificFields()"><option value="KWD">Kuwait (KWD)</option><option value="SAR">Saudi (SAR)</option><option value="AED">UAE (AED)</option><option value="QAR">Qatar (QAR)</option><option value="OMR">Oman (OMR)</option><option value="BHD">Bahrain (BHD)</option></select></div>
       <div><label>Basic Salary</label><input id="basicDashBasic" type="number" min="0" step="0.001"></div>
       <div><label>Allowance</label><input id="basicDashAllow" type="number" min="0" step="0.001"></div>
     </div>
@@ -1783,6 +1783,11 @@ function renderAllWorkNotes(){
   });
 }
 let basicProfilePhotoDraft='';
+function updateCountrySpecificFields(){
+  const currency=document.getElementById('basicDashCurrency')?.value||cfg.currency||'KWD';
+  const field=document.getElementById('uaeProbationField');
+  if(field)field.style.display=currency==='AED'?'block':'none';
+}
 function openBasicDetails(){
   const p=readJsonKey(APP_PROFILE_KEY,{});
   document.getElementById('basicDashName').value=localStorage.getItem('gulf_employee_name_v1')||p.name||'';
@@ -1792,6 +1797,7 @@ function openBasicDetails(){
   document.getElementById('basicDashJoiningDate').value=p.joiningDate||'';
   document.getElementById('basicDashProbationEnd').value=p.probationEndDate||'';
   document.getElementById('basicDashCurrency').value=cfg.currency||'KWD';
+  updateCountrySpecificFields();
   document.getElementById('basicDashBasic').value=cfg.basic||0;
   document.getElementById('basicDashAllow').value=cfg.allow||0;
   basicProfilePhotoDraft=p.photo||'';
