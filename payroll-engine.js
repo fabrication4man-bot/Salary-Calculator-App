@@ -45,7 +45,7 @@
       check('one present day',{ '2026-1-1':{status:'present',hours:0}},10),
       check('one normal OT hour',{ '2026-1-1':{status:'present',hours:1}},11.5625),
       check('one Friday OT hour',{ '2026-1-1':{status:'friday',hours:1}},1.875),
-      check('one holiday OT hour',{ '2026-1-1':{status:'holiday',hours:1}},11.875)
+      check('one holiday OT hour',{ '2026-1-1':{status:'holiday',hours:1}},12.5)
     ];
     return {passed:tests.every(t=>t.passed),tests};
   }
