@@ -144,5 +144,64 @@
     return {passed:tests.every(t=>t.passed),tests};
   }
 
-  root.GulfPayrollEngine={version:VERSION,calculateMonth,runSelfTests,calculateAnnualLeave,runAnnualLeaveTests};
+  function calculateEndOfService(input){
+    const country=input.currency||'KWD',join=parseISODate(input.joiningDate),end=parseISODate(input.endDate)||new Date();
+    const basic=Math.max(0,Number(input.basic)||0),allow=Math.max(0,Number(input.allowance)||0);
+    const reason=input.reason||'employer',law=input.employmentLaw||'private-sector';
+    if(!join)return {supported:false,amount:0,reason:'joining-date-required',serviceYears:0};
+    if(end<join)return {supported:true,amount:0,reason:'end-date-before-joining-date',serviceYears:0};
+    const days=daysBetween(join,end),years=days/365.2425;
+    const monthlyWage=basic+allow;
+    let wage=basic,raw=0,note='',eligible=true,multiplier=1;
+    const tiered=(rate1,limit,rate2,base)=>base*(Math.min(years,limit)*rate1/30+Math.max(0,years-limit)*rate2/30);
+    if(country==='KWD'){
+      wage=monthlyWage;
+      if(law==='oil-sector'){
+        raw=tiered(30,5,45,wage);
+        if(reason==='resignation'){
+          multiplier=years<=2?0:years<5?0.5:years<10?0.75:1;
+          note='Kuwait Oil Sector Law No. 28/1969, Article 18; resignation tiers applied.';
+        }else note='Kuwait Oil Sector Law No. 28/1969, Article 18; full entitlement assumed for employer termination / fixed-term expiry.';
+      }else{
+        raw=tiered(15,5,30,wage*30/26);
+        raw=Math.min(raw,monthlyWage*1.5);
+        if(reason==='resignation'){
+          multiplier=years<3?0:years<5?0.5:years<10?2/3:1;
+          note='Kuwait Private Sector Labour Law No. 6/2010, Articles 51–53; resignation reduction assumes an unlimited-term contract.';
+        }else note='Kuwait Private Sector Labour Law No. 6/2010, Articles 51–52; monthly-paid worker formula.';
+      }
+    }else if(country==='SAR'){
+      wage=monthlyWage;raw=tiered(15,5,30,wage);
+      if(reason==='resignation')multiplier=years<2?0:years<=5?1/3:years<10?2/3:1;
+      note='Saudi Labour Law Articles 84–85; last wage assumed to include fixed regular allowances. Variable commissions may need separate treatment.';
+    }else if(country==='AED'){
+      wage=basic;
+      raw=years<1?0:tiered(21,5,30,wage);
+      raw=Math.min(raw,wage*24);
+      note='UAE Federal Decree-Law No. 33/2021, Article 51; full-time foreign worker; basic wage only; unpaid absence not deducted because records are not linked.';
+    }else if(country==='QAR'){
+      wage=basic;
+      raw=years<1?0:years*21/30*wage;
+      note='Qatar Labour Law No. 14/2004, Article 54; minimum 3 weeks of last basic wage per service year after one year.';
+    }else if(country==='OMR'){
+      wage=basic;
+      raw=years*basic;
+      note='Oman Labour Law, Royal Decree 53/2023, Article 61; assumes worker is not yet covered by the Social Protection savings system.';
+    }else if(country==='BHD'){
+      wage=monthlyWage;
+      const legacyDays=Math.min(days,daysBetween(join,parseISODate('2024-03-01')||end));
+      const legacyYears=legacyDays/365.2425;
+      const legacy=tiered(15,3,30,wage);
+      const legacyPart=legacyDays===days?legacy: (wage*(Math.min(legacyYears,3)*0.5+Math.max(0,legacyYears-3)));
+      const sioStart=parseISODate('2024-03-01'),sioDays=sioStart&&end>sioStart?daysBetween(join>sioStart?join:sioStart,end):0;
+      const sioYears=sioDays/365.2425;
+      const serviceAtStart=sioStart&&join<sioStart?daysBetween(join,sioStart)/365.2425:0;
+      const sioPart=wage*(Math.min(sioYears,Math.max(0,3-serviceAtStart))*0.5+Math.max(0,sioYears-Math.max(0,3-serviceAtStart)));
+      raw=legacyPart+sioPart;
+      note='Bahrain estimate: pre-1 Mar 2024 employer indemnity plus post-1 Mar 2024 SIO-funded benefit. Actual SIO balance depends on registered wages and contributions paid.';
+    }else return {supported:false,amount:0,reason:'unsupported-country',serviceYears:years};
+    const amount=Math.max(0,raw*multiplier);
+    return {supported:true,eligible,amount:Math.round(amount*1000)/1000,rawAmount:Math.round(raw*1000)/1000,serviceYears:Math.round(years*10000)/10000,wageBasis:wage,multiplier,note,reason:reason};
+  }
+  root.GulfPayrollEngine={version:VERSION,calculateMonth,runSelfTests,calculateAnnualLeave,runAnnualLeaveTests,calculateEndOfService};
 })(window);
