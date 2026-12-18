@@ -51,7 +51,7 @@
   }
 
   function parseISODate(value){
-    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value||'')))return null;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(value||'')))return null;
     const [y,m,d]=value.split('-').map(Number),dt=new Date(Date.UTC(y,m-1,d));
     return dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===d?dt:null;
   }
