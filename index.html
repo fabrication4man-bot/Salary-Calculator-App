@@ -81,6 +81,8 @@ body{margin:0;padding:12px;background:#f1f5f9;color:#0f172a}
 .sbtn.act.holiday{background:#9333ea;color:#fff;border-color:#9333ea}
 .sbtn.act.none{background:#475569;color:#fff;border-color:#475569}
 .sbtn.act.sick{background:#ea580c;color:#fff;border-color:#ea580c}
+.sbtn.annual{border-color:#0d9488;color:#0f766e}.sbtn.act.annual{background:#0d9488;color:#fff;border-color:#0d9488}
+.cell.annual{background:#ccfbf1;color:#0f766e;border-color:#5eead4}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .chip{background:#e2e8f0;border:none;padding:6px 10px;border-radius:6px;font-weight:800;font-size:.75rem;cursor:pointer}
 .mact{display:flex;gap:8px;margin-top:14px}
@@ -194,6 +196,15 @@ body.app-team-mode #teamView{display:block!important}
 .dash-grid{display:grid;gap:10px}.dash-card{width:100%;display:grid;grid-template-columns:52px 1fr 20px;align-items:center;text-align:left;gap:10px;padding:13px;border:1px solid #e2e8f0;border-radius:15px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.05)}.dash-card h3{margin:0;color:#0b1f42;font-size:.92rem}.dash-card p{margin:4px 0 0;color:#64748b;font-size:.72rem}.dash-card>span{font-size:1.3rem;color:#64748b}.dash-icon{width:44px;height:44px;border-radius:13px;background:#eef4ff;display:grid;place-items:center;font-size:1.35rem}
 .month-section{margin-top:16px;background:#fff;border:1px solid #e2e8f0;border-radius:15px;padding:13px}.section-row{display:flex;justify-content:space-between;align-items:center}.section-row h2{margin:0;font-size:1rem;color:#0b1f42}.section-row span{font-size:.72rem;color:#64748b}.month-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}.month-card{border:1px solid #dbe4f0;border-radius:14px;padding:12px;background:#f8fafc;text-align:left;min-height:105px}.month-card .mi{font-size:1.35rem}.month-card h3{margin:5px 0 2px;color:#0b1f42;font-size:.88rem}.month-card p{margin:0;color:#64748b;font-size:.68rem;line-height:1.4}.month-card b{color:#0b1f42}.dash-footer-actions{margin-top:12px}.dash-footer-actions button,.detail-head button{border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:9px 12px;font-weight:800;color:#0b1f42}.detail-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}.detail-head h1{margin:0;color:#0b1f42;font-size:1.1rem}.detail-head p{margin:3px 0 0;color:#64748b;font-size:.72rem}.notes-dashboard{background:#f8fafc}.note-all-month{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:11px;margin-bottom:10px}.note-all-month h3{margin:0 0 8px;color:#0b1f42;font-size:.9rem}.note-all-item{padding:8px 0;border-top:1px solid #edf2f7;font-size:.78rem}.note-all-item:first-of-type{border-top:0}.note-all-date{font-weight:900;color:#334155;font-size:.68rem}.note-all-text{margin-top:3px;color:#475569}.note-all-status{font-size:.65rem;font-weight:800;margin-left:6px}
 @media(max-width:430px){.month-cards{grid-template-columns:1fr 1fr}.individual-dashboard,.month-detail,.notes-dashboard{padding-left:10px;padding-right:10px}}
+/* Leave & Settlement two-path interface */
+.leave-mode-choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.leave-choice{border:1.5px solid #cbd5e1;border-radius:11px;background:#f8fafc;padding:11px 9px;text-align:left;color:#0b1f42}
+.leave-choice b{display:block;font-size:.82rem}.leave-choice small{display:block;margin-top:4px;color:#64748b;font-size:.68rem;line-height:1.35}
+.leave-choice.active{border-color:#0d9488;background:#ecfdf5;box-shadow:inset 0 0 0 1px #0d9488}
+.leave-info,.leave-warning{padding:10px 11px;border-radius:10px;font-size:.74rem;line-height:1.45;margin:9px 0 12px}
+.leave-info{background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a}
+.leave-warning{background:#fffbeb;border:1px solid #fcd34d;color:#92400e}
+.leave-settlement-divider{height:1px;background:#e2e8f0;margin:15px 0}
 /* Screen separation: global details belong to the Individual Dashboard; month view stays month-only. */
 body.month-detail-mode>header,
 body.month-detail-mode>.wrap>.hdr,
@@ -305,7 +316,7 @@ body.has-app-nav{padding-bottom:72px!important}
     <div class="new-dash-grid">
       <button type="button" class="new-dash-tile tile-green" onclick="openMonthFromDashboard()"><span>▦</span><strong>Attendance &amp; Salary Calendar</strong><small>Attendance, OT, salary calculation &amp; reports</small></button>
       <button type="button" class="new-dash-tile tile-purple" onclick="openAllWorkNotes()"><span>✎</span><strong>Work Notes</strong><small>Daily work &amp; site remarks</small></button>
-      <button type="button" class="new-dash-tile tile-gold" onclick="openLeaveDashboard()"><span>▤</span><strong>Leave &amp; Final Settlement</strong><small>Leave balance and settlement details</small></button>
+      <button type="button" class="new-dash-tile tile-gold" onclick="openLeaveDashboard()"><span>▤</span><strong>Leave &amp; Settlement</strong><small>Annual leave tracking and final settlement estimate</small></button>
     </div>
 
   </div>
@@ -549,7 +560,7 @@ body.has-app-nav{padding-bottom:72px!important}
   <div class="sgrid">
     <div class="sbtn present" onclick="selSt('present')">&#10004; Present</div><div class="sbtn absent" onclick="selSt('absent')">&#10006; Absent</div>
     <div class="sbtn friday" onclick="selSt('friday')">&#9733; Friday</div><div class="sbtn holiday" onclick="selSt('holiday')">&#9733; Holiday</div>
-    <div class="sbtn sick" onclick="selSt('sick')">✚ Sick Leave</div>
+    <div class="sbtn sick" onclick="selSt('sick')">✚ Sick Leave</div><div class="sbtn annual" onclick="selSt('annual')">▣ Annual Leave</div>
     <div class="sbtn none" onclick="selSt('none')">Clear / Blank</div>
   </div>
   <div id="hrBox" class="inp"><label id="hrLbl">Overtime Hours:</label><input type="number" id="hrInp" value="0" min="0" max="24" step="0.5">
@@ -997,9 +1008,27 @@ function getPrintQrDataUrl(){
     return img && img.src ? img.src : '';
   }catch(e){return '';}
 }
+function setLeaveMode(mode){
+  const existing=mode==='existing';
+  document.getElementById('leaveEmployeeMode').value=existing?'existing':'new';
+  document.getElementById('newJoinerLeavePanel').style.display=existing?'none':'block';
+  document.getElementById('existingEmployeeLeavePanel').style.display=existing?'block':'none';
+  document.getElementById('leaveNewChoice').classList.toggle('active',!existing);
+  document.getElementById('leaveExistingChoice').classList.toggle('active',existing);
+  updateVacationTotals();
+}
+function countCalendarAnnualLeave(){
+  let count=0;
+  Object.keys(db||{}).forEach(k=>{if(db[k]&&db[k].status==='annual')count++;});
+  return count;
+}
 function getVacationData(){
   const val=id=>document.getElementById(id).value;
-  return {entitlement:Math.max(0,Number(val('vacEntitlement'))||0),used:Math.max(0,Number(val('vacUsed'))||0),basic:Math.max(0,Number(val('vacBasic'))||Number(cfg.basic)||0),salaryDue:Math.max(0,Number(val('vacSalaryDue'))||0),prevOT:Math.max(0,Number(val('vacPrevOT'))||0),currentOT:Math.max(0,Number(val('vacCurrentOT'))||0),other:Number(val('vacOther'))||0,deduct:Math.max(0,Number(val('vacDeduct'))||0),start:val('vacStart'),rejoin:val('vacReturn'),endDate:val('vacEndDate'),endReason:val('vacEndReason')||'employer'};
+  const mode=val('leaveEmployeeMode')||'new';
+  const calendarUsed=countCalendarAnnualLeave();
+  const historicUsed=Math.max(0,Number(val('historicPaidLeave'))||0);
+  const used=mode==='existing'?historicUsed+calendarUsed:calendarUsed;
+  return {mode,entitlement:Math.max(0,Number(val('vacEntitlement'))||0),used,basic:Math.max(0,Number(val('vacBasic'))||Number(cfg.basic)||0),salaryDue:Math.max(0,Number(val('vacSalaryDue'))||0),prevOT:Math.max(0,Number(val('vacPrevOT'))||0),currentOT:Math.max(0,Number(val('vacCurrentOT'))||0),other:Number(val('vacOther'))||0,deduct:Math.max(0,Number(val('vacDeduct'))||0),endDate:val('vacEndDate'),endReason:val('vacEndReason')||'employer',historicPaidLeave:historicUsed,extraLeave:Math.max(0,Number(val('historicExtraLeave'))||0),paidSick:Math.max(0,Number(val('historicPaidSick'))||0),unpaidLeave:Math.max(0,Number(val('historicUnpaidLeave'))||0),otherAbsence:Math.max(0,Number(val('historicOtherAbsence'))||0),calendarUsed};
 }
 function syncAnnualLeaveEntitlement(){
   const profile=readJsonKey('gulf_profile_v1',{});
@@ -1010,35 +1039,41 @@ function syncAnnualLeaveEntitlement(){
   return result;
 }
 function updateVacationTotals(){
-  syncAnnualLeaveEntitlement();
+  const mode=document.getElementById('leaveEmployeeMode')?.value||'new';
+  const accrual=syncAnnualLeaveEntitlement();
   const v=getVacationData(),remaining=Math.max(0,v.entitlement-v.used),leavePay=v.basic/30*remaining,profile=readJsonKey(APP_PROFILE_KEY,{}),endDate=v.endDate||(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})(),eos=window.GulfPayrollEngine?.calculateEndOfService?window.GulfPayrollEngine.calculateEndOfService({currency:cfg.currency||'KWD',employmentLaw:profile.kuwaitEmploymentLaw||'private-sector',joiningDate:profile.joiningDate,endDate,basic:v.basic||cfg.basic,allowance:cfg.allow,reason:v.endReason||'employer'}):{supported:false,amount:0,note:'Calculator unavailable'};
-  if(!v.endDate){const dateInput=document.getElementById('vacEndDate');if(dateInput)dateInput.value=endDate;}
-  const total=v.salaryDue+leavePay+eos.amount+v.prevOT+v.currentOT+v.other-v.deduct,cur=cfg.currency||'KWD';
+  const cur=cfg.currency||'KWD',total=v.salaryDue+leavePay+eos.amount+v.prevOT+v.currentOT+v.other-v.deduct;
+  document.getElementById('vacUsed').value=v.used.toFixed(2);
   document.getElementById('vacRemaining').textContent=remaining.toFixed(2)+' days';
   document.getElementById('vacLeavePay').textContent=leavePay.toFixed(3)+' '+cur;
   document.getElementById('vacEOS').textContent=eos.supported?eos.amount.toFixed(3)+' '+cur:'Not available';
-  document.getElementById('vacEOSNote').textContent=eos.note||(!profile.joiningDate?'Add Employment Joining Date in Basic Details to calculate gratuity.':'Gratuity estimate unavailable for this employment type.');
+  document.getElementById('vacEOSNote').textContent=(eos.note||(!profile.joiningDate?'Add Employment Joining Date in Basic Details to calculate gratuity.':'Gratuity estimate unavailable for this employment type.'))+(mode==='existing'?' Historical absence figures are displayed separately and are not applied automatically to gratuity.':'');
   document.getElementById('vacTotal').textContent=Math.max(0,total).toFixed(3)+' '+cur;
-  return {...v,remaining,leavePay,eos,total:Math.max(0,total),cur,endDate};
+  if(mode==='new'&&(!profile.joiningDate||!accrual||!accrual.supported)){
+    document.getElementById('vacEOSNote').textContent+=' Add a valid Joining Date and confirm the applicable employment rule.';
+  }
+  return {...v,remaining,leavePay,eos,total:Math.max(0,total),cur,endDate,accrual};
 }
 function saveVacationData(){
-  syncAnnualLeaveEntitlement();
   const v=getVacationData();
-  try{localStorage.setItem('gulf_vacation_v1',JSON.stringify(v));updateVacationTotals();alert('Vacation details isi device par save ho gaye.');}
+  try{localStorage.setItem('gulf_vacation_v1',JSON.stringify(v));updateVacationTotals();alert('Leave & Settlement details saved on this device.');}
   catch(e){alert('Save nahi ho paya. Device storage check karein.');}
 }
 function loadVacationData(){
   try{
-    const v=JSON.parse(localStorage.getItem('gulf_vacation_v1')||'null');if(!v){updateVacationTotals();return;}
-    const map={entitlement:'vacEntitlement',used:'vacUsed',basic:'vacBasic',salaryDue:'vacSalaryDue',prevOT:'vacPrevOT',currentOT:'vacCurrentOT',other:'vacOther',deduct:'vacDeduct',start:'vacStart',rejoin:'vacReturn',endDate:'vacEndDate',endReason:'vacEndReason'};
-    Object.keys(map).forEach(k=>{if(v[k]!==undefined&&v[k]!==null)document.getElementById(map[k]).value=v[k];});
+    const v=JSON.parse(localStorage.getItem('gulf_vacation_v1')||'null');
+    if(v){
+      const map={entitlement:'vacEntitlement',basic:'vacBasic',salaryDue:'vacSalaryDue',prevOT:'vacPrevOT',currentOT:'vacCurrentOT',other:'vacOther',deduct:'vacDeduct',endDate:'vacEndDate',endReason:'vacEndReason',historicPaidLeave:'historicPaidLeave',extraLeave:'historicExtraLeave',paidSick:'historicPaidSick',unpaidLeave:'historicUnpaidLeave',otherAbsence:'historicOtherAbsence'};
+      Object.keys(map).forEach(k=>{if(v[k]!==undefined&&v[k]!==null)document.getElementById(map[k]).value=v[k];});
+      setLeaveMode(v.mode==='existing'?'existing':'new');
+    }
   }catch(e){}
   updateVacationTotals();
 }
 function printVacationSettlement(){
   const v=updateVacationTotals();
   const body=`<h1>Final Settlement</h1><div class="sub">Vacation &amp; Final Settlement Estimate</div>
-  <div class="meta"><div><b>Vacation Start:</b> ${escPrint(v.start||'Not entered')}</div><div><b>Return / Rejoin:</b> ${escPrint(v.rejoin||'Not entered')}</div><div><b>Annual Entitlement:</b> ${v.entitlement} days</div><div><b>Leave Used:</b> ${v.used} days</div><div><b>Remaining Leave:</b> ${v.remaining.toFixed(2)} days</div><div><b>End-of-Service Gratuity:</b> ${v.eos.amount.toFixed(3)} ${escPrint(v.cur)}</div><div><b>Monthly Basic:</b> ${v.basic.toFixed(3)} ${escPrint(v.cur)}</div></div>
+  <div class="meta"><div><b>Employee Record Type:</b> ${escPrint(v.mode==='existing'?'Existing Employee':'New Joiner')}</div><div><b>Annual Entitlement:</b> ${v.entitlement} days</div><div><b>Annual Leave Used:</b> ${v.used} days (includes ${v.calendarUsed} calendar entries)</div><div><b>Extra Leave Beyond Approval:</b> ${v.extraLeave} days</div><div><b>Paid Sick Leave:</b> ${v.paidSick} days</div><div><b>Unpaid Leave:</b> ${v.unpaidLeave} days</div><div><b>Other Absence:</b> ${v.otherAbsence} days</div><div><b>Remaining Leave:</b> ${v.remaining.toFixed(2)} days</div><div><b>End-of-Service Gratuity:</b> ${v.eos.amount.toFixed(3)} ${escPrint(v.cur)}</div><div><b>Monthly Basic:</b> ${v.basic.toFixed(3)} ${escPrint(v.cur)}</div></div>
   <h2>Settlement Breakdown</h2><table class="money"><thead><tr><th>Description</th><th>Amount (${escPrint(v.cur)})</th></tr></thead><tbody>
   <tr><td>Salary due before leave (entered)</td><td>${v.salaryDue.toFixed(3)}</td></tr>
   <tr><td>Estimated remaining leave pay (basic ÷ 30 × remaining days)</td><td>${v.leavePay.toFixed(3)}</td></tr>
@@ -1052,7 +1087,7 @@ function printVacationSettlement(){
   printDocument('Vacation Final Settlement',body);
 }
 document.addEventListener('DOMContentLoaded',()=>{
-  ['vacEntitlement','vacUsed','vacBasic','vacSalaryDue','vacPrevOT','vacCurrentOT','vacOther','vacDeduct','vacStart','vacReturn'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',updateVacationTotals);});
+  ['vacEntitlement','vacUsed','vacBasic','vacSalaryDue','vacPrevOT','vacCurrentOT','vacOther','vacDeduct','vacEndDate','historicPaidLeave','historicExtraLeave','historicPaidSick','historicUnpaidLeave','historicOtherAbsence'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',updateVacationTotals);});
   loadVacationData();
 });
 
@@ -1213,14 +1248,15 @@ function render(){
     let c=document.createElement('div');
     c.className='cell '+r.status+(gccHoliday?' has-holiday':'')+(!gccHoliday?'':'');
     if(gccHoliday && (!r.status || r.status==='none'))c.className='cell auto-holiday has-holiday';
-    let labels={present:'P',absent:'A',friday:'FRI',holiday:'HOL',sick:'SL',none:'-' };
+    let labels={present:'P',absent:'A',friday:'FRI',holiday:'HOL',sick:'SL',annual:'AL',none:'-' };
     const statusLabel=(gccHoliday && (!r.status || r.status==='none'))?'HOL':(labels[r.status]||'-');
     c.innerHTML=`<span>${d}</span><span class="sub">${statusLabel}</span>`;
     if(gccHoliday)c.innerHTML+=`<span class="holiday-name">${gccHoliday.name.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`;
     if(gccHoliday)c.title=gccHoliday.name+(gccHoliday.estimated?' — estimated; verify official announcement':'');
-    if(r.hours>0&&r.status!=='absent'&&r.status!=='none'&&r.status!=='sick')c.innerHTML+=`<span class="otb">+${r.hours}h</span>`;
+    if(r.hours>0&&r.status!=='absent'&&r.status!=='none'&&r.status!=='sick'&&r.status!=='annual')c.innerHTML+=`<span class="otb">+${r.hours}h</span>`;
     c.onclick=()=>tapDay(k,d,r);g.appendChild(c);
     if(r.status==='present'){p++;presentDays++;not+=parseFloat(r.hours||0)}
+    else if(r.status==='annual'){presentDays++;}
     else if(r.status==='absent')a++;
     else if(r.status==='friday'){f++;fot+=parseFloat(r.hours||0)}
     else if(r.status==='holiday'){p++;holidayDays++;hot+=parseFloat(r.hours||0)}
@@ -1263,7 +1299,7 @@ function render(){
 function tapDay(k,d,r){
   if(qMode!=='edit'){
     db[k]={status:qMode,hours:qMode==='present'?(r.hours||0):0};
-    localStorage.setItem('gulf_att_v5',JSON.stringify(db));render();return;
+    localStorage.setItem('gulf_att_v5',JSON.stringify(db));render();if(typeof updateVacationTotals==='function')updateVacationTotals();return;
   }
   selKey=k;document.getElementById('mDate').innerText=`Date: ${d}/${m+1}/${y}`;
   document.getElementById('hrInp').value=r.hours||0;selSt(r.status);
@@ -1273,15 +1309,15 @@ function selSt(s){
   tSt=s;document.querySelectorAll('.sbtn').forEach(b=>b.classList.remove('act'));
   let chosen=document.querySelector('.sbtn.'+s);if(chosen)chosen.classList.add('act');
   let hb=document.getElementById('hrBox'),hl=document.getElementById('hrLbl');
-  if(s==='absent'||s==='none'||s==='sick')hb.style.display='none';
+  if(s==='absent'||s==='none'||s==='sick'||s==='annual')hb.style.display='none';
   else{hb.style.display='block';hl.innerText=s==='present'?'Extra Overtime Hours (1.25x):':s==='friday'?'Friday Duty Hours (1.5x):':'Holiday Duty Hours (2.0x):';}
 }
 function setH(v){document.getElementById('hrInp').value=v}
 function closeM(){document.getElementById('modal').style.display='none'}
 function saveDay(){
-  let h=(tSt==='absent'||tSt==='none'||tSt==='sick')?0:(parseFloat(document.getElementById('hrInp').value)||0);
+  let h=(tSt==='absent'||tSt==='none'||tSt==='sick'||tSt==='annual')?0:(parseFloat(document.getElementById('hrInp').value)||0);
   db[selKey]={status:tSt,hours:h};localStorage.setItem('gulf_att_v5',JSON.stringify(db));
-  closeM();render();renderNotesSummary();
+  closeM();render();renderNotesSummary();if(typeof updateVacationTotals==='function')updateVacationTotals();
 }
 render();
 loadFxRate();
@@ -1468,32 +1504,54 @@ async function loadFxRate(){
 
 
 <section class="app-footer" id="vacationPanel">
-  <h2>✈️ Vacation &amp; Final Settlement</h2>
-  <p>Enter amounts confirmed by your employer/payroll. OT remains separate from basic salary to avoid mixing estimates with confirmed dues.</p>
+  <h2>▤ Leave &amp; Settlement</h2>
+  <p>Choose the record type that matches your employment history. Calculations depend on the records and employment rules entered.</p>
+  <div class="leave-mode-choices">
+    <button type="button" class="leave-choice active" id="leaveNewChoice" onclick="setLeaveMode('new')"><b>New Joiner</b><small>Tracking from joining date with this app's calendar</small></button>
+    <button type="button" class="leave-choice" id="leaveExistingChoice" onclick="setLeaveMode('existing')"><b>Existing Employee</b><small>Enter historical leave details manually</small></button>
+  </div>
+  <input type="hidden" id="leaveEmployeeMode" value="new">
+  <div id="newJoinerLeavePanel">
+    <div class="leave-info"><b>Automatic record</b><br>Annual Leave is accrued from the Joining Date. Annual Leave days marked in this app's Attendance Calendar are counted as used leave. Start recording from your actual joining date for the most reliable history.</div>
+    <div class="grid3" style="grid-template-columns:1fr 1fr">
+      <div class="inp"><label>Annual Leave Entitlement (days)</label><input id="vacEntitlement" type="number" min="0" value="30" readonly></div>
+      <div class="inp"><label>Annual Leave Used (calendar)</label><input id="vacUsed" type="number" min="0" value="0" readonly></div>
+    </div>
+    <div class="tot"><span>Available Annual Leave</span><b id="vacRemaining">0.00 days</b></div>
+  </div>
+  <div id="existingEmployeeLeavePanel" style="display:none">
+    <div class="leave-warning"><b>Important – Historical Records</b><br>Enter figures from your available company records or best-known history. If records are incomplete, the result is only an estimate. Verify the final balance with your employer's approved leave and attendance statement.</div>
+    <div class="grid3" style="grid-template-columns:1fr 1fr">
+      <div class="inp"><label>Previous Paid Annual Leave (days)</label><input id="historicPaidLeave" type="number" min="0" step="0.5" value="0"></div>
+      <div class="inp"><label>Extra Days Beyond Approved Leave</label><input id="historicExtraLeave" type="number" min="0" step="0.5" value="0"></div>
+      <div class="inp"><label>Paid Sick Leave (days)</label><input id="historicPaidSick" type="number" min="0" step="0.5" value="0"></div>
+      <div class="inp"><label>Unpaid Leave (days)</label><input id="historicUnpaidLeave" type="number" min="0" step="0.5" value="0"></div>
+      <div class="inp"><label>Other Absence (days)</label><input id="historicOtherAbsence" type="number" min="0" step="0.5" value="0"></div>
+    </div>
+    <p class="note">Extra days, unpaid leave and other absence are shown separately. They are not automatically deducted from Annual Leave or End-of-Service service because their legal/payroll treatment depends on approval, contract and country rules.</p>
+  </div>
+  <div class="leave-settlement-divider"></div>
+  <h3 style="margin:0 0 8px;color:#0b1f42">Final Settlement Estimate</h3>
+  <p class="note">Enter the amounts confirmed by your employer/payroll. Annual Leave balance is calculated separately above.</p>
   <div class="grid3" style="grid-template-columns:1fr 1fr">
-    <div class="inp"><label>Annual Leave Entitlement (days)</label><input id="vacEntitlement" type="number" min="0" value="30"></div>
-    <div class="inp"><label>Leave Used (days)</label><input id="vacUsed" type="number" min="0" value="0"></div>
     <div class="inp"><label>Monthly Basic Salary</label><input id="vacBasic" type="number" min="0" step="0.001" value="0"></div>
-    <div class="inp"><label>Salary Due Before Leave</label><input id="vacSalaryDue" type="number" min="0" step="0.001" value="0"></div>
+    <div class="inp"><label>Salary Due</label><input id="vacSalaryDue" type="number" min="0" step="0.001" value="0"></div>
     <div class="inp"><label>Previous Month OT Pending</label><input id="vacPrevOT" type="number" min="0" step="0.001" value="0"></div>
     <div class="inp"><label>Current Month OT Pending</label><input id="vacCurrentOT" type="number" min="0" step="0.001" value="0"></div>
     <div class="inp"><label>Other Dues (+)</label><input id="vacOther" type="number" step="0.001" value="0"></div>
     <div class="inp"><label>Deductions (−)</label><input id="vacDeduct" type="number" min="0" step="0.001" value="0"></div>
-    <div class="inp"><label>Vacation Start</label><input id="vacStart" type="date"></div>
-    <div class="inp"><label>Return / Rejoin Date</label><input id="vacReturn" type="date"></div>
-    <div class="inp"><label>Employment End Date (for gratuity estimate)</label><input id="vacEndDate" type="date"></div>
+    <div class="inp"><label>Employment End Date</label><input id="vacEndDate" type="date"></div>
     <div class="inp"><label>How will employment end?</label><select id="vacEndReason"><option value="employer">Employer termination</option><option value="resignation">My resignation</option><option value="fixed-term-expiry">Fixed-term contract expiry</option></select></div>
   </div>
-  <div class="tot"><span>Remaining Leave</span><b id="vacRemaining">30 days</b></div>
-  <div class="row"><span>Estimated Leave Pay</span><b id="vacLeavePay">0.000</b></div>
+  <div class="row"><span>Estimated Unused Annual Leave Pay</span><b id="vacLeavePay">0.000</b></div>
   <div class="row"><span>Estimated End-of-Service Gratuity</span><b id="vacEOS">0.000</b></div>
   <p id="vacEOSNote" class="note" style="margin:6px 0"></p>
-  <div class="tot"><span>Estimated Final Settlement (if employment ends)</span><b id="vacTotal">0.000</b></div>
+  <div class="tot"><span>Estimated Final Settlement</span><b id="vacTotal">0.000</b></div>
   <div class="footer-actions" style="margin-top:10px">
-    <button type="button" class="footer-action" onclick="saveVacationData()">Save Vacation Details</button>
+    <button type="button" class="footer-action" onclick="saveVacationData()">Save Details</button>
     <button type="button" class="footer-action primary" onclick="printVacationSettlement()">Print / Save PDF</button>
   </div>
-  <p class="note">This is an estimate, not a legal/payroll guarantee. Confirm leave-pay basis, entitlement, cut-off dates, OT approval and deductions with your employer. Values are saved locally on this device.</p>
+  <p class="note">Estimate only, not a legal/payroll guarantee. The app cannot verify employer records or contract terms. Unpaid absence and historical leave are not automatically applied to EOS unless their legal treatment is confirmed.</p>
 </section>
 
 <!-- Data safety: automatic local + IndexedDB backup and manual export/restore -->
@@ -1889,7 +1947,7 @@ function openLeaveDashboard(push=true){
   document.getElementById('notesDashboard').style.display='none';
   setLegacyInterfaceVisible(false);
   document.getElementById('appModeBar').style.display='block';
-  document.getElementById('modeBarLabel').innerText='Leave & Final Settlement';
+  document.getElementById('modeBarLabel').innerText='Leave & Settlement';
   const panel=document.getElementById('vacationPanel');if(panel){panel.style.display='block';panel.scrollIntoView({behavior:'smooth',block:'start'});}
   loadVacationData();
   if(push)history.pushState({gulfMode:'leave'},'',location.href.split('#')[0]+'#leave');
