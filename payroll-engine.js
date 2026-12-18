@@ -95,16 +95,31 @@
       }
     }else{
       let cursor=new Date(join);
-      while(cursor<asOf){
-        const next=addServiceYear(cursor),end=next<asOf?next:asOf;
-        const serviceYears=(cursor.getUTCFullYear()-join.getUTCFullYear())-(cursor.getUTCMonth()<join.getUTCMonth()|| (cursor.getUTCMonth()===join.getUTCMonth()&&cursor.getUTCDate()<join.getUTCDate())?1:0);
-        let rate=30;
-        if(country==='SAR')rate=serviceYears>=5?30:21;
-        accrued+=daysBetween(cursor,end)/Math.max(1,daysBetween(cursor,next))*rate;
-        cursor=end;
+      if(country==='KWD'&&input.employmentLaw==='oil-sector'){
+        if(months<12){eligible=false;reason='one-year-service-threshold-oil-sector';}
+        else{
+          cursor=addServiceYear(join);
+          while(cursor<asOf){
+            const next=addServiceYear(cursor),end=next<asOf?next:asOf;
+            const serviceYears=(cursor.getUTCFullYear()-join.getUTCFullYear())-(cursor.getUTCMonth()<join.getUTCMonth()|| (cursor.getUTCMonth()===join.getUTCMonth()&&cursor.getUTCDate()<join.getUTCDate())?1:0);
+            const monthly=input.oilPayBasis!=='other';
+            const rate=monthly?(serviceYears>=5?40:30):(serviceYears>=5?30:21);
+            accrued+=daysBetween(cursor,end)/Math.max(1,daysBetween(cursor,next))*rate;
+            cursor=end;
+          }
+        }
+      }else{
+        while(cursor<asOf){
+          const next=addServiceYear(cursor),end=next<asOf?next:asOf;
+          const serviceYears=(cursor.getUTCFullYear()-join.getUTCFullYear())-(cursor.getUTCMonth()<join.getUTCMonth()|| (cursor.getUTCMonth()===join.getUTCMonth()&&cursor.getUTCDate()<join.getUTCDate())?1:0);
+          let rate=30;
+          if(country==='SAR')rate=serviceYears>=5?30:21;
+          accrued+=daysBetween(cursor,end)/Math.max(1,daysBetween(cursor,next))*rate;
+          cursor=end;
+        }
+        if(country==='KWD'&&months<6){eligible=false;reason='six-month-service-threshold';}
+        if(country==='OMR'&&months<6){eligible=false;reason='six-month-service-threshold';}
       }
-      if(country==='KWD'&&months<6){eligible=false;reason='six-month-service-threshold';}
-      if(country==='OMR'&&months<6){eligible=false;reason='six-month-service-threshold';}
     }
     accrued=Math.round(accrued*100)/100;
     const available=eligible?accrued:0;
@@ -112,6 +127,10 @@
   }
   function runAnnualLeaveTests(){
     const tests=[
+      {name:'Kuwait oil monthly before 1 year unavailable',input:{currency:'KWD',employmentLaw:'oil-sector',oilPayBasis:'monthly',joiningDate:'2025-01-01',asOf:'2025-12-31'},expected:0},
+      {name:'Kuwait oil monthly at 1 year earns 30 days',input:{currency:'KWD',employmentLaw:'oil-sector',oilPayBasis:'monthly',joiningDate:'2025-01-01',asOf:'2026-01-01'},expected:30},
+      {name:'Kuwait oil other wage at 1 year earns 21 days',input:{currency:'KWD',employmentLaw:'oil-sector',oilPayBasis:'other',joiningDate:'2025-01-01',asOf:'2026-01-01'},expected:21},
+      {name:'Kuwait oil monthly after 5 years starts 40-day tier',input:{currency:'KWD',employmentLaw:'oil-sector',oilPayBasis:'monthly',joiningDate:'2020-01-01',asOf:'2025-01-01'},expected:150},
       {name:'Kuwait before 6 months unavailable',input:{currency:'KWD',joiningDate:'2026-01-01',asOf:'2026-06-30'},expected:0},
       {name:'Kuwait after 9 months accrues',input:{currency:'KWD',joiningDate:'2026-01-01',asOf:'2026-07-01'},expected:14.79},
       {name:'UAE before 6 months unavailable',input:{currency:'AED',joiningDate:'2026-01-01',asOf:'2026-06-30'},expected:0},
