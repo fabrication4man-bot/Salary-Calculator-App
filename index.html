@@ -601,6 +601,7 @@ body.has-app-nav{padding-bottom:72px!important}
   <div class="note-actions" id="noteDeleteRow" style="display:none"><button class="note-delete" type="button" onclick="deleteWorkNote()">🗑️ Delete This Note</button></div>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="./payroll-engine.js"></script>
 <script>
 let dt=new Date(),y=dt.getFullYear(),m=dt.getMonth(),selKey=null,tSt='present',qMode='edit';
 let db=JSON.parse(localStorage.getItem('gulf_att_v5')||'{}');
@@ -904,34 +905,8 @@ function escPrint(s){
 }
 function getMonthReportData(){
   const monthNames=["January","February","March","April","May","June","July","August","September","October","November","December"];
-  const totalDays=new Date(y,m+1,0).getDate();
-  const cur=cfg.currency||'KWD';
-  const dr=Number(cfg.basic||0)/26, hr=dr/8, daily=Number(cfg.basic||0)/30, absentDaily=Number(cfg.basic||0)/26;
-  let present=0,absent=0,fridays=0,sick=0,normalOT=0,fridayOT=0,holidayOT=0,sickDed=0,sickEarn=0,hasEntries=false;
-  const rows=[];
-  for(let day=1;day<=totalDays;day++){
-    const key=`${y}-${m+1}-${day}`;
-    const r=db[key]||{status:'none',hours:0};
-    const status=r.status||'none', hours=Number(r.hours||0);
-    if(status!=='none')hasEntries=true;
-    if(status==='present'){present++;normalOT+=hours;}
-    else if(status==='absent'){absent++;}
-    else if(status==='friday'){fridays++;fridayOT+=hours;}
-    else if(status==='holiday'){present++;holidayOT+=hours;}
-    else if(status==='sick'){
-      sick++;
-      const frac=getSickFractionForKey(key);
-      const sickDaily=dr+(cfg.currency==='QAR'?0:(Number(cfg.allow||0)/26));
-      sickDed+=sickDaily*(1-frac); sickEarn+=sickDaily*frac;
-    }
-    const labels={present:'Present',absent:'Absent',friday:'Friday Duty',holiday:'Holiday Duty',sick:'Sick Leave',none:'Blank / Not Marked'};
-    rows.push({day,status:labels[status]||status,hours:(hours>0?hours+' h':'—')});
-  }
-  const normalPay=normalOT*hr*1.25, fridayPay=fridayOT*hr*1.5, holidayPay=holidayOT*hr*2;
-  const basicDutyDays=present;
-  const allowance=(Number(cfg.allow||0)/26)*basicDutyDays;
-  const net=hasEntries?Math.max(0,(basicDutyDays*dr)+sickEarn+allowance+normalPay+fridayPay+holidayPay):0;
-  return {monthName:monthNames[m],year:y,totalDays,cur,dr,hr,present,absent,fridays,sick,normalOT,fridayOT,holidayOT,normalPay,fridayPay,holidayPay,sickDed,sickEarn,allowance,net,rows};
+  const payroll=window.GulfPayrollEngine.calculateMonth({cfg,db,year:y,month:m,getSickFractionForKey});
+  return {monthName:monthNames[m],year:y,totalDays:payroll.totalDays,cur:payroll.currency,dr:payroll.dailyRate,hr:payroll.hourlyRate,present:payroll.dutyDays,absent:payroll.absentDays,fridays:payroll.fridayDays,sick:payroll.sickDays,normalOT:payroll.normalOT,fridayOT:payroll.fridayOT,holidayOT:payroll.holidayOT,normalPay:payroll.normalOTPay,fridayPay:payroll.fridayOTPay,holidayPay:payroll.holidayOTPay,sickDed:payroll.sickDeduction,sickEarn:payroll.sickEarned,allowance:payroll.earnedAllowance,net:payroll.net,rows:payroll.rows};
 }
 function printDocument(title,bodyHtml){
   const win=window.open('','_blank');
@@ -1214,21 +1189,15 @@ function render(){
       sickEarn+=sickDaily*frac;
     }
   }
-  let np=not*hr*1.25,fp=fot*hr*1.5,hp=hot*hr*2,absDed=a*absentDaily;
-  let deductions=absDed+sickDed;
-  // Earned-pay rules:
-  // - Present: daily basic + normal OT (1.25x).
-  // - Friday: Friday OT only (1.5x); no basic-duty pay or daily allowance.
-  // - Holiday: daily basic + holiday OT (2x).
-  // - Sick leave: eligible sick-leave pay.
-  // Blank dates earn nothing; absence is only recorded when explicitly marked.
-  // Use explicit status counts so Friday can never enter the basic-duty total.
-  let net=0;
-  if(hasMonthEntries){
-    const basicDutyDays=p; // p counts Present and Holiday only; Friday is excluded.
-    const earnedAllowance=(cfg.allow/26)*p;
-    net=(basicDutyDays*dr)+sickEarn+earnedAllowance+np+fp+hp;
-  }
+  const payroll=window.GulfPayrollEngine.calculateMonth({cfg,db,year:y,month:m,getSickFractionForKey,defaultStatus:defSt});
+  p=payroll.dutyDays;a=payroll.absentDays;f=payroll.fridayDays;sl=payroll.sickDays;
+  not=payroll.normalOT;fot=payroll.fridayOT;hot=payroll.holidayOT;
+  sickDed=payroll.sickDeduction;sickEarn=payroll.sickEarned;hasMonthEntries=payroll.hasEntries;
+  presentDays=payroll.presentDays;holidayDays=payroll.holidayDays;
+  dr=payroll.dailyRate;hr=payroll.hourlyRate;
+  const np=payroll.normalOTPay,fp=payroll.fridayOTPay,hp=payroll.holidayOTPay,absDed=a*(cfg.basic/26);
+  const deductions=absDed+sickDed;
+  const net=payroll.net;
   let finalNet=Math.max(0,net).toFixed(3);
   const cur=cfg.currency||'KWD';
   document.getElementById('topSal').innerText=Number(finalNet).toFixed(3)+' '+cur;
