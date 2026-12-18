@@ -747,32 +747,41 @@ function sickDateAddMonths(dateString,months){
   date.setUTCDate(Math.min(dd,lastDay));
   return date.toISOString().slice(0,10);
 }
+function normalizeSickDate(key){
+  const [yy,mm,dd]=key.split('-').map(Number);
+  return String(yy).padStart(4,'0')+'-'+String(mm).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
+}
 function getSickFractionForKey(key){
   const country=cfg.currency||'KWD';
   const profile=readJsonKey('gulf_profile_v1',{});
   const joiningDate=profile.joiningDate||'';
   if(!/^\d{4}-\d{1,2}-\d{1,2}$/.test(key))return sickTierFraction(1,country);
+  const targetDate=normalizeSickDate(key);
   // Existing profiles without a joining date retain the previous calendar-year calculation.
-  let periodStart=joiningDate||key.slice(0,4)+'-01-01';
-  if(joiningDate&&key<joiningDate)return 0;
-  if(joiningDate){while(sickDateAddYears(periodStart,1)<=key)periodStart=sickDateAddYears(periodStart,1);}
-  if((country==='QAR'||country==='BHD')&&joiningDate&&key<sickDateAddMonths(joiningDate,3))return 0;
+  let periodStart=joiningDate||targetDate.slice(0,4)+'-01-01';
+  if(joiningDate&&targetDate<joiningDate)return 0;
+  if(joiningDate){while(sickDateAddYears(periodStart,1)<=targetDate)periodStart=sickDateAddYears(periodStart,1);}
+  if((country==='QAR'||country==='BHD')&&joiningDate&&targetDate<sickDateAddMonths(joiningDate,3))return 0;
   if(country==='AED'&&joiningDate){
     const probationEnd=profile.probationEndDate||sickDateAddMonths(joiningDate,6);
-    if(key<probationEnd)return 0;
+    if(targetDate<probationEnd)return 0;
   }
-  const sickDates=Object.keys(db).filter(k=>/^\d{4}-\d{1,2}-\d{1,2}$/.test(k)&&db[k]&&db[k].status==='sick'&&k<=key).sort((a,b)=>a.localeCompare(b));
+  const sickDates=Object.keys(db)
+    .filter(k=>/^\d{4}-\d{1,2}-\d{1,2}$/.test(k)&&db[k]&&db[k].status==='sick')
+    .map(raw=>({raw,date:normalizeSickDate(raw)}))
+    .filter(item=>item.date<=targetDate)
+    .sort((a,b)=>a.date.localeCompare(b.date));
   let prior=0;
   if(country==='SAR'){
     // Saudi Arabia's one-year sick-leave period begins on the date of the first sick leave.
     let anchor='';
-    for(const sickDate of sickDates){
-      if(!anchor||sickDate>=sickDateAddYears(anchor,1))anchor=sickDate;
-      if(sickDate===key)break;
+    for(const item of sickDates){
+      if(!anchor||item.date>=sickDateAddYears(anchor,1))anchor=item.date;
+      if(item.date===targetDate)break;
     }
-    prior=sickDates.filter(d=>d>=anchor&&d<key).length;
+    prior=sickDates.filter(item=>item.date>=anchor&&item.date<targetDate).length;
   }else{
-    prior=sickDates.filter(d=>d>=periodStart&&d<key).length;
+    prior=sickDates.filter(item=>item.date>=periodStart&&item.date<targetDate).length;
   }
   return sickTierFraction(prior+1,country);
 }
