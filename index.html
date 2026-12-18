@@ -383,6 +383,8 @@ body.has-app-nav{padding-bottom:72px!important}
       <div><label>Employment Joining Date</label><input id="basicDashJoiningDate" type="date"><small style="display:block;color:#64748b;font-size:.68rem;margin-top:3px">Used to calculate country-specific sick-leave eligibility and service-year limits.</small></div>
       <div id="uaeProbationField" style="display:none"><label>UAE Probation End Date (UAE only, optional)</label><input id="basicDashProbationEnd" type="date"><small style="display:block;color:#64748b;font-size:.68rem;margin-top:3px">If blank, the app assumes the maximum 6-month probation period.</small></div>
       <div><label>Country / Salary Currency</label><select id="basicDashCurrency" onchange="updateCountrySpecificFields()"><option value="KWD">Kuwait (KWD)</option><option value="SAR">Saudi (SAR)</option><option value="AED">UAE (AED)</option><option value="QAR">Qatar (QAR)</option><option value="OMR">Oman (OMR)</option><option value="BHD">Bahrain (BHD)</option></select></div>
+      <div id="kuwaitLawField" style="display:none"><label>Kuwait Employment Law (select as confirmed by employer / contract)</label><select id="basicDashKuwaitLaw" onchange="updateCountrySpecificFields()"><option value="private-sector">General Private Sector Law</option><option value="oil-sector">Oil Sector Law No. 28/1969</option></select><small style="display:block;color:#64748b;font-size:.68rem;margin-top:3px">Oil Sector applies only where the employer and actual work meet the law's scope. Do not select based only on the site name.</small></div>
+      <div id="kuwaitOilPayField" style="display:none"><label>Oil Sector Wage Type</label><select id="basicDashOilPayBasis"><option value="monthly">Monthly-paid worker</option><option value="other">Other wage basis (daily / weekly)</option></select></div>
       <div><label>Basic Salary</label><input id="basicDashBasic" type="number" min="0" step="0.001"></div>
       <div><label>Allowance</label><input id="basicDashAllow" type="number" min="0" step="0.001"></div>
     </div>
@@ -976,7 +978,7 @@ function getVacationData(){
 function syncAnnualLeaveEntitlement(){
   const profile=readJsonKey('gulf_profile_v1',{});
   if(!profile.joiningDate||!window.GulfPayrollEngine||typeof window.GulfPayrollEngine.calculateAnnualLeave!=='function')return null;
-  const result=window.GulfPayrollEngine.calculateAnnualLeave({currency:cfg.currency||'KWD',joiningDate:profile.joiningDate,asOf:(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})()});
+  const result=window.GulfPayrollEngine.calculateAnnualLeave({currency:cfg.currency||'KWD',employmentLaw:profile.kuwaitEmploymentLaw||'private-sector',oilPayBasis:profile.kuwaitOilPayBasis||'monthly',joiningDate:profile.joiningDate,asOf:(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})()});
   const input=document.getElementById('vacEntitlement');
   if(input&&result.supported)input.value=result.available.toFixed(2);
   return result;
@@ -1797,6 +1799,11 @@ function updateCountrySpecificFields(){
   const currency=document.getElementById('basicDashCurrency')?.value||cfg.currency||'KWD';
   const field=document.getElementById('uaeProbationField');
   if(field)field.style.display=currency==='AED'?'block':'none';
+  const lawField=document.getElementById('kuwaitLawField');
+  if(lawField)lawField.style.display=currency==='KWD'?'block':'none';
+  const law=document.getElementById('basicDashKuwaitLaw')?.value||'private-sector';
+  const payField=document.getElementById('kuwaitOilPayField');
+  if(payField)payField.style.display=currency==='KWD'&&law==='oil-sector'?'block':'none';
 }
 function openBasicDetails(){
   const p=readJsonKey(APP_PROFILE_KEY,{});
@@ -1807,6 +1814,8 @@ function openBasicDetails(){
   document.getElementById('basicDashJoiningDate').value=p.joiningDate||'';
   document.getElementById('basicDashProbationEnd').value=p.probationEndDate||'';
   document.getElementById('basicDashCurrency').value=cfg.currency||'KWD';
+  document.getElementById('basicDashKuwaitLaw').value=p.kuwaitEmploymentLaw||'private-sector';
+  document.getElementById('basicDashOilPayBasis').value=p.kuwaitOilPayBasis||'monthly';
   updateCountrySpecificFields();
   document.getElementById('basicDashBasic').value=cfg.basic||0;
   document.getElementById('basicDashAllow').value=cfg.allow||0;
@@ -1828,7 +1837,9 @@ function saveBasicDetails(){
   const basic=Math.max(0,Number(document.getElementById('basicDashBasic').value)||0);
   const allow=Number(document.getElementById('basicDashAllow').value)||0;
   const oldProfile=readJsonKey(APP_PROFILE_KEY,{});
-  const profile={...oldProfile,name,employeeId:id,designation,company,joiningDate,probationEndDate,photo:basicProfilePhotoDraft||''};
+  const kuwaitEmploymentLaw=document.getElementById('basicDashKuwaitLaw').value||'private-sector';
+  const kuwaitOilPayBasis=document.getElementById('basicDashOilPayBasis').value||'monthly';
+  const profile={...oldProfile,name,employeeId:id,designation,company,joiningDate,probationEndDate,kuwaitEmploymentLaw,kuwaitOilPayBasis,photo:basicProfilePhotoDraft||''};
   saveJsonKey(APP_PROFILE_KEY,profile);
   localStorage.setItem('gulf_employee_name_v1',name);
   localStorage.setItem('gulf_employee_id_v1',id);
