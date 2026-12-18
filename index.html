@@ -997,7 +997,7 @@ function saveVacationData(){
 }
 function loadVacationData(){
   try{
-    const v=JSON.parse(localStorage.getItem('gulf_vacation_v1')||'null');if(!v)return;
+    const v=JSON.parse(localStorage.getItem('gulf_vacation_v1')||'null');if(!v){updateVacationTotals();return;}
     const map={entitlement:'vacEntitlement',used:'vacUsed',basic:'vacBasic',salaryDue:'vacSalaryDue',prevOT:'vacPrevOT',currentOT:'vacCurrentOT',other:'vacOther',deduct:'vacDeduct',start:'vacStart',rejoin:'vacReturn'};
     Object.keys(map).forEach(k=>{if(v[k]!==undefined&&v[k]!==null)document.getElementById(map[k]).value=v[k];});
   }catch(e){}
