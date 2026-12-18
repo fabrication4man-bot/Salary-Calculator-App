@@ -999,7 +999,7 @@ function getPrintQrDataUrl(){
 }
 function getVacationData(){
   const val=id=>document.getElementById(id).value;
-  return {entitlement:Math.max(0,Number(val('vacEntitlement'))||0),used:Math.max(0,Number(val('vacUsed'))||0),basic:Math.max(0,Number(val('vacBasic'))||0),salaryDue:Math.max(0,Number(val('vacSalaryDue'))||0),prevOT:Math.max(0,Number(val('vacPrevOT'))||0),currentOT:Math.max(0,Number(val('vacCurrentOT'))||0),other:Number(val('vacOther'))||0,deduct:Math.max(0,Number(val('vacDeduct'))||0),start:val('vacStart'),rejoin:val('vacReturn')};
+  return {entitlement:Math.max(0,Number(val('vacEntitlement'))||0),used:Math.max(0,Number(val('vacUsed'))||0),basic:Math.max(0,Number(val('vacBasic'))||0),salaryDue:Math.max(0,Number(val('vacSalaryDue'))||0),prevOT:Math.max(0,Number(val('vacPrevOT'))||0),currentOT:Math.max(0,Number(val('vacCurrentOT'))||0),other:Number(val('vacOther'))||0,deduct:Math.max(0,Number(val('vacDeduct'))||0),start:val('vacStart'),rejoin:val('vacReturn'),endDate:val('vacEndDate'),endReason:val('vacEndReason')||'employer'};
 }
 function syncAnnualLeaveEntitlement(){
   const profile=readJsonKey('gulf_profile_v1',{});
@@ -1011,11 +1011,14 @@ function syncAnnualLeaveEntitlement(){
 }
 function updateVacationTotals(){
   syncAnnualLeaveEntitlement();
-  const v=getVacationData(),remaining=Math.max(0,v.entitlement-v.used),leavePay=v.basic/30*remaining,total=v.salaryDue+leavePay+v.prevOT+v.currentOT+v.other-v.deduct,cur=cfg.currency||'KWD';
+  const v=getVacationData(),remaining=Math.max(0,v.entitlement-v.used),leavePay=v.basic/30*remaining,profile=readJsonKey(APP_PROFILE_KEY,{}),endDate=v.endDate||(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})(),eos=window.GulfPayrollEngine?.calculateEndOfService?window.GulfPayrollEngine.calculateEndOfService({currency:cfg.currency||'KWD',employmentLaw:profile.kuwaitEmploymentLaw||'private-sector',joiningDate:profile.joiningDate,endDate,basic:v.basic||cfg.basic,allowance:cfg.allow,reason:v.endReason||'employer'}):{supported:false,amount:0,note:'Calculator unavailable'};
+  const total=v.salaryDue+leavePay+eos.amount+v.prevOT+v.currentOT+v.other-v.deduct,cur=cfg.currency||'KWD';
   document.getElementById('vacRemaining').textContent=remaining.toFixed(2)+' days';
   document.getElementById('vacLeavePay').textContent=leavePay.toFixed(3)+' '+cur;
+  document.getElementById('vacEOS').textContent=eos.supported?eos.amount.toFixed(3)+' '+cur:'Not available';
+  document.getElementById('vacEOSNote').textContent=eos.note||(!profile.joiningDate?'Add Employment Joining Date in Basic Details to calculate gratuity.':'Gratuity estimate unavailable for this employment type.');
   document.getElementById('vacTotal').textContent=Math.max(0,total).toFixed(3)+' '+cur;
-  return {...v,remaining,leavePay,total:Math.max(0,total),cur};
+  return {...v,remaining,leavePay,eos,total:Math.max(0,total),cur,endDate};
 }
 function saveVacationData(){
   syncAnnualLeaveEntitlement();
@@ -1026,7 +1029,7 @@ function saveVacationData(){
 function loadVacationData(){
   try{
     const v=JSON.parse(localStorage.getItem('gulf_vacation_v1')||'null');if(!v){updateVacationTotals();return;}
-    const map={entitlement:'vacEntitlement',used:'vacUsed',basic:'vacBasic',salaryDue:'vacSalaryDue',prevOT:'vacPrevOT',currentOT:'vacCurrentOT',other:'vacOther',deduct:'vacDeduct',start:'vacStart',rejoin:'vacReturn'};
+    const map={entitlement:'vacEntitlement',used:'vacUsed',basic:'vacBasic',salaryDue:'vacSalaryDue',prevOT:'vacPrevOT',currentOT:'vacCurrentOT',other:'vacOther',deduct:'vacDeduct',start:'vacStart',rejoin:'vacReturn',endDate:'vacEndDate',endReason:'vacEndReason'};
     Object.keys(map).forEach(k=>{if(v[k]!==undefined&&v[k]!==null)document.getElementById(map[k]).value=v[k];});
   }catch(e){}
   updateVacationTotals();
@@ -1034,7 +1037,7 @@ function loadVacationData(){
 function printVacationSettlement(){
   const v=updateVacationTotals();
   const body=`<h1>Final Settlement</h1><div class="sub">Vacation &amp; Final Settlement Estimate</div>
-  <div class="meta"><div><b>Vacation Start:</b> ${escPrint(v.start||'Not entered')}</div><div><b>Return / Rejoin:</b> ${escPrint(v.rejoin||'Not entered')}</div><div><b>Annual Entitlement:</b> ${v.entitlement} days</div><div><b>Leave Used:</b> ${v.used} days</div><div><b>Remaining Leave:</b> ${v.remaining.toFixed(2)} days</div><div><b>Monthly Basic:</b> ${v.basic.toFixed(3)} ${escPrint(v.cur)}</div></div>
+  <div class="meta"><div><b>Vacation Start:</b> ${escPrint(v.start||'Not entered')}</div><div><b>Return / Rejoin:</b> ${escPrint(v.rejoin||'Not entered')}</div><div><b>Annual Entitlement:</b> ${v.entitlement} days</div><div><b>Leave Used:</b> ${v.used} days</div><div><b>Remaining Leave:</b> ${v.remaining.toFixed(2)} days</div><div><b>End-of-Service Gratuity:</b> ${v.eos.amount.toFixed(3)} ${escPrint(v.cur)}</div><div><b>Monthly Basic:</b> ${v.basic.toFixed(3)} ${escPrint(v.cur)}</div></div>
   <h2>Settlement Breakdown</h2><table class="money"><thead><tr><th>Description</th><th>Amount (${escPrint(v.cur)})</th></tr></thead><tbody>
   <tr><td>Salary due before leave (entered)</td><td>${v.salaryDue.toFixed(3)}</td></tr>
   <tr><td>Estimated remaining leave pay (basic ÷ 30 × remaining days)</td><td>${v.leavePay.toFixed(3)}</td></tr>
@@ -1476,10 +1479,14 @@ async function loadFxRate(){
     <div class="inp"><label>Deductions (−)</label><input id="vacDeduct" type="number" min="0" step="0.001" value="0"></div>
     <div class="inp"><label>Vacation Start</label><input id="vacStart" type="date"></div>
     <div class="inp"><label>Return / Rejoin Date</label><input id="vacReturn" type="date"></div>
+    <div class="inp"><label>Employment End Date (for gratuity estimate)</label><input id="vacEndDate" type="date"></div>
+    <div class="inp"><label>How will employment end?</label><select id="vacEndReason"><option value="employer">Employer termination</option><option value="resignation">My resignation</option><option value="fixed-term-expiry">Fixed-term contract expiry</option></select></div>
   </div>
   <div class="tot"><span>Remaining Leave</span><b id="vacRemaining">30 days</b></div>
-  <div class="row"><span>Estimated Leave Pay (basic ÷ 30 × remaining days)</span><b id="vacLeavePay">0.000</b></div>
-  <div class="tot"><span>Estimated Settlement</span><b id="vacTotal">0.000</b></div>
+  <div class="row"><span>Estimated Leave Pay</span><b id="vacLeavePay">0.000</b></div>
+  <div class="row"><span>Estimated End-of-Service Gratuity</span><b id="vacEOS">0.000</b></div>
+  <p id="vacEOSNote" class="note" style="margin:6px 0"></p>
+  <div class="tot"><span>Estimated Final Settlement</span><b id="vacTotal">0.000</b></div>
   <div class="footer-actions" style="margin-top:10px">
     <button type="button" class="footer-action" onclick="saveVacationData()">Save Vacation Details</button>
     <button type="button" class="footer-action primary" onclick="printVacationSettlement()">Print / Save PDF</button>
