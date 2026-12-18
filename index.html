@@ -712,11 +712,22 @@ function setMode(md){
 }
 function chgM(d){m+=d;if(m<0){m=11;y--}if(m>11){m=0;y++}render();if(typeof refreshGccHolidays==='function')refreshGccHolidays(false)}
 function defSt(yr,mo,da){return 'none'}
-function sickTierFraction(index){
-  if(index<=15)return 1;
-  if(index<=25)return .75;
-  if(index<=35)return .50;
-  if(index<=45)return .25;
+// Statutory sick-pay bands for the selected Gulf employment country.
+// App currently counts usage within the calendar year.
+function sickTierFraction(index,country){
+  const bands={
+    KWD:[[15,1],[10,.75],[10,.50],[10,.25],[30,0]],
+    SAR:[[30,1],[60,.75],[30,0]],
+    AED:[[15,1],[30,.50],[45,0]],
+    QAR:[[14,1],[28,.50]],
+    BHD:[[15,1],[20,.50],[20,0]],
+    OMR:[[21,1],[14,.75],[35,.50],[112,.35]]
+  };
+  let remaining=index;
+  for(const [days,fraction] of (bands[country]||bands.KWD)){
+    if(remaining<=days)return fraction;
+    remaining-=days;
+  }
   return 0;
 }
 function getSickFractionForKey(key){
@@ -727,7 +738,7 @@ function getSickFractionForKey(key){
     if(parts.length===3 && parts[0]===yr && db[k] && db[k].status==='sick' &&
        (parts[1]<mo || (parts[1]===mo && parts[2]<day))) prior++;
   });
-  return sickTierFraction(prior+1);
+  return sickTierFraction(prior+1,cfg.currency||'KWD');
 }
 
 // PWA install helper. A normal browser tab always shows the URL bar.
@@ -863,7 +874,8 @@ function getMonthReportData(){
     else if(status==='sick'){
       sick++;
       const frac=getSickFractionForKey(key);
-      sickDed+=daily*(1-frac); sickEarn+=daily*frac;
+      const sickDaily=dr+(cfg.currency==='QAR'?0:(Number(cfg.allow||0)/26));
+      sickDed+=sickDaily*(1-frac); sickEarn+=sickDaily*frac;
     }
     const labels={present:'Present',absent:'Absent',friday:'Friday Duty',holiday:'Holiday Duty',sick:'Sick Leave',none:'Blank / Not Marked'};
     rows.push({day,status:labels[status]||status,hours:(hours>0?hours+' h':'—')});
@@ -1150,8 +1162,9 @@ function render(){
     else if(r.status==='sick'){
       sl++;
       let frac=getSickFractionForKey(k);
-      sickDed+=daily*(1-frac);
-      sickEarn+=daily*frac;
+      const sickDaily=dr+(cfg.currency==='QAR'?0:(Number(cfg.allow||0)/26));
+      sickDed+=sickDaily*(1-frac);
+      sickEarn+=sickDaily*frac;
     }
   }
   let np=not*hr*1.25,fp=fot*hr*1.5,hp=hot*hr*2,absDed=a*absentDaily;
@@ -1177,7 +1190,7 @@ function render(){
   document.getElementById('rAtt').innerText=`${presentDays} Present | ${a} Absent | ${holidayDays} Holiday | ${f} Fri`;
   document.getElementById('rPresentPay').innerText=(presentDays*dr).toFixed(3)+' '+cur;
   document.getElementById('rHolidayBasicPay').innerText=(holidayDays*dr).toFixed(3)+' '+cur;
-  document.getElementById('rSick').innerText=`${sl} days | deduction ${sickDed.toFixed(3)} ${cfg.currency}`;
+  document.getElementById('rSick').innerText=`${sl} days | unpaid/partial deduction ${sickDed.toFixed(3)} ${cfg.currency}`;
   document.getElementById('rNot').innerText=`${not}h (+${np.toFixed(3)} ${cfg.currency})`;
   document.getElementById('rFot').innerText=`${fot}h (+${fp.toFixed(3)} ${cfg.currency})`;
   document.getElementById('rHot').innerText=`${hot}h (+${hp.toFixed(3)} ${cfg.currency})`;
