@@ -1856,7 +1856,7 @@ function saveBasicDetails(){
   const basic=Math.max(0,Number(document.getElementById('basicDashBasic').value)||0);
   const allow=Number(document.getElementById('basicDashAllow').value)||0;
   const oldProfile=readJsonKey(APP_PROFILE_KEY,{});
-  const profile={...oldProfile,name,employeeId:id,designation,company,joiningDate,probationEndDate,kuwaitEmploymentLaw,kuwaitOilPayBasis,photo:basicProfilePhotoDraft||''};
+  const profile={...oldProfile,name,employeeId:id,designation,company,joiningDate,probationEndDate,photo:basicProfilePhotoDraft||''};
   saveJsonKey(APP_PROFILE_KEY,profile);
   localStorage.setItem('gulf_employee_name_v1',name);
   localStorage.setItem('gulf_employee_id_v1',id);
