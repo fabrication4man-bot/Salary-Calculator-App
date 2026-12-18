@@ -973,7 +973,16 @@ function getVacationData(){
   const val=id=>document.getElementById(id).value;
   return {entitlement:Math.max(0,Number(val('vacEntitlement'))||0),used:Math.max(0,Number(val('vacUsed'))||0),basic:Math.max(0,Number(val('vacBasic'))||0),salaryDue:Math.max(0,Number(val('vacSalaryDue'))||0),prevOT:Math.max(0,Number(val('vacPrevOT'))||0),currentOT:Math.max(0,Number(val('vacCurrentOT'))||0),other:Number(val('vacOther'))||0,deduct:Math.max(0,Number(val('vacDeduct'))||0),start:val('vacStart'),rejoin:val('vacReturn')};
 }
+function syncAnnualLeaveEntitlement(){
+  const profile=readJsonKey('gulf_profile_v1',{});
+  if(!profile.joiningDate||!window.GulfPayrollEngine||typeof window.GulfPayrollEngine.calculateAnnualLeave!=='function')return null;
+  const result=window.GulfPayrollEngine.calculateAnnualLeave({currency:cfg.currency||'KWD',joiningDate:profile.joiningDate,asOf:new Date().toISOString().slice(0,10)});
+  const input=document.getElementById('vacEntitlement');
+  if(input&&result.supported)input.value=result.available.toFixed(2);
+  return result;
+}
 function updateVacationTotals(){
+  syncAnnualLeaveEntitlement();
   const v=getVacationData(),remaining=Math.max(0,v.entitlement-v.used),leavePay=v.basic/30*remaining,total=v.salaryDue+leavePay+v.prevOT+v.currentOT+v.other-v.deduct,cur=cfg.currency||'KWD';
   document.getElementById('vacRemaining').textContent=remaining.toFixed(2)+' days';
   document.getElementById('vacLeavePay').textContent=leavePay.toFixed(3)+' '+cur;
@@ -981,6 +990,7 @@ function updateVacationTotals(){
   return {...v,remaining,leavePay,total:Math.max(0,total),cur};
 }
 function saveVacationData(){
+  syncAnnualLeaveEntitlement();
   const v=getVacationData();
   try{localStorage.setItem('gulf_vacation_v1',JSON.stringify(v));updateVacationTotals();alert('Vacation details isi device par save ho gaye.');}
   catch(e){alert('Save nahi ho paya. Device storage check karein.');}
