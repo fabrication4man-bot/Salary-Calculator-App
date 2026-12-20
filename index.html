@@ -1573,11 +1573,20 @@ async function loadFxRate(){
         for(const k of Object.keys(data.items))if((k.startsWith('gulf_')||k.startsWith('gulf-'))&&typeof data.items[k]==='string')localStorage.setItem(k,data.items[k]);
         if(status())status().textContent='Recovered your latest on-device backup. Reloading…';
         location.reload();
+        return true;
       }else if(status())status().textContent='Automatic backup is active: app storage + separate IndexedDB copy. Download a backup too for protection against app-data/device deletion.';
-    }catch(e){if(status())status().textContent='Local auto-backup is active where supported, but a second backup could not be verified. Download a JSON backup regularly.';}
+      return false;
+    }catch(e){if(status())status().textContent='Local auto-backup is active where supported, but a second backup could not be verified. Download a JSON backup regularly.';return false;}
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{window.gulfSaveSnapshot(false);recoverIfEmpty();},{once:true});
-  else{window.gulfSaveSnapshot(false);recoverIfEmpty();}
+  // IMPORTANT: check IndexedDB recovery BEFORE writing a fresh snapshot.
+  // Otherwise an empty first-launch localStorage can overwrite the older backup
+  // before recoverIfEmpty() has a chance to read it.
+  async function safeBackupStartup(){
+    const recovered=await recoverIfEmpty();
+    if(!recovered) await window.gulfSaveSnapshot(false);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',safeBackupStartup,{once:true});
+  else safeBackupStartup();
   setInterval(()=>window.gulfSaveSnapshot(false),30000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')window.gulfSaveSnapshot(false);});
   window.addEventListener('pagehide',()=>window.gulfSaveSnapshot(false));
