@@ -1569,7 +1569,7 @@ async function loadFxRate(){
         req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
       });
       const hasAttendance=!!localStorage.getItem('gulf_att_v5');
-      if(data&&data.items&&!hasAttendance&&Object.keys(data.items).length){
+      if(data&&data.items&&!hasAttendance&&Object.prototype.hasOwnProperty.call(data.items,'gulf_att_v5')&&typeof data.items.gulf_att_v5==='string'&&data.items.gulf_att_v5.length>0){
         for(const k of Object.keys(data.items))if((k.startsWith('gulf_')||k.startsWith('gulf-'))&&typeof data.items[k]==='string')localStorage.setItem(k,data.items[k]);
         if(status())status().textContent='Recovered your latest on-device backup. Reloading…';
         location.reload();
