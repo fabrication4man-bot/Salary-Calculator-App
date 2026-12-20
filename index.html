@@ -729,7 +729,6 @@ function saveCfg(){
   localStorage.setItem('gulf_cfg_v5',JSON.stringify(cfg));render();
   if(previousCurrency!==cfg.currency && typeof refreshGccHolidays==='function') refreshGccHolidays(false);
   loadFxRate();
-if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(err => console.log('Offline cache setup failed', err))); }
 }
 function setMode(md){
   qMode=md;
@@ -1570,7 +1569,17 @@ async function loadFxRate(){
       });
       const hasAttendance=!!localStorage.getItem('gulf_att_v5');
       if(data&&data.items&&!hasAttendance&&Object.prototype.hasOwnProperty.call(data.items,'gulf_att_v5')&&typeof data.items.gulf_att_v5==='string'&&data.items.gulf_att_v5.length>0){
+        const recoveryGuard='gulf_recovery_reload_guard_v1';
+        if(sessionStorage.getItem(recoveryGuard)==='1'){
+          if(status())status().textContent='Backup recovery was already attempted in this session. Your saved data has been left untouched.';
+          return false;
+        }
         for(const k of Object.keys(data.items))if((k.startsWith('gulf_')||k.startsWith('gulf-'))&&typeof data.items[k]==='string')localStorage.setItem(k,data.items[k]);
+        if(localStorage.getItem('gulf_att_v5')!==data.items.gulf_att_v5){
+          if(status())status().textContent='Backup recovery could not be verified. No reload was started; download or restore a backup manually.';
+          return false;
+        }
+        sessionStorage.setItem(recoveryGuard,'1');
         if(status())status().textContent='Recovered your latest on-device backup. Reloading…';
         location.reload();
         return true;
