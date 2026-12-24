@@ -569,8 +569,8 @@ body.has-app-nav{padding-bottom:72px!important}
     <div class="sbtn sick" onclick="selSt('sick')">✚ Sick Leave</div><div class="sbtn annual" onclick="selSt('annual')">Annual Leave</div>
     <div class="sbtn none" onclick="selSt('none')">Clear / Blank</div>
   </div>
-  <div id="hrBox" class="inp"><label id="hrLbl">Overtime Hours:</label><input type="number" id="hrInp" value="0" min="0" max="24" step="0.5">
-    <div class="chips"><button class="chip" onclick="setH(0)">0h</button><button class="chip" onclick="setH(1)">+1h</button><button class="chip" onclick="setH(2)">+2h</button><button class="chip" onclick="setH(3)">+3h</button><button class="chip" onclick="setH(4)">+4h</button><button class="chip" onclick="setH(8)">8h</button><button class="chip" onclick="setH(10)">10h</button></div>
+  <div id="hrBox" class="inp"><label id="hrLbl">Optional Overtime Hours:</label><input type="number" id="hrInp" value="0" min="0" max="24" step="0.5" onchange="persistOtSelection()">
+    <div class="chips"><button class="chip" onclick="setH(0)">0h / No OT</button><button class="chip" onclick="setH(1)">+1h</button><button class="chip" onclick="setH(2)">+2h</button><button class="chip" onclick="setH(3)">+3h</button><button class="chip" onclick="setH(4)">+4h</button><button class="chip" onclick="setH(8)">8h</button><button class="chip" onclick="setH(10)">10h</button></div>
   </div>
   <div class="mact"><button class="bcan" onclick="closeM()">Cancel</button><button class="bsave" onclick="saveDay()">Save Entry</button></div>
 </div></div>
@@ -1291,6 +1291,10 @@ function openDayEditor(k,d,r,showStatuses){
   }
   document.getElementById('hrInp').value=(db[k]&&db[k].hours)||r.hours||0;
   selSt(status);
+  const actions=document.querySelector('.mact');
+  if(actions)actions.style.display=showStatuses?'flex':'none';
+  const title=document.getElementById('hrLbl');
+  if(title&&!showStatuses)title.innerText=status==='friday'?'Friday Duty OT Hours (1.5x):':status==='holiday'?'Holiday Duty OT Hours (2.0x):':'Optional Normal OT Hours (1.25x):';
   document.getElementById('modal').style.display='flex';
 }
 function selSt(s){
@@ -1298,14 +1302,28 @@ function selSt(s){
   let chosen=document.querySelector('.sbtn.'+s);if(chosen)chosen.classList.add('act');
   let hb=document.getElementById('hrBox'),hl=document.getElementById('hrLbl');
   if(s==='absent'||s==='none'||s==='sick'||s==='annual')hb.style.display='none';
-  else{hb.style.display='block';hl.innerText=s==='present'?'Extra Overtime Hours (1.25x):':s==='friday'?'Friday Duty Hours (1.5x):':'Holiday Duty Hours (2.0x):';}
+  else{hb.style.display='block';hl.innerText=s==='present'?'Optional Normal OT Hours (1.25x):':s==='friday'?'Friday Duty OT Hours (1.5x):':'Holiday Duty OT Hours (2.0x):';}
 }
-function setH(v){document.getElementById('hrInp').value=v}
-function closeM(){document.getElementById('modal').style.display='none'}
+function persistOtSelection(){
+  if(!selKey)return;
+  const h=(tSt==='absent'||tSt==='none'||tSt==='sick'||tSt==='annual')?0:(parseFloat(document.getElementById('hrInp').value)||0);
+  db[selKey]={status:tSt,hours:h};
+  localStorage.setItem('gulf_att_v5',JSON.stringify(db));
+  render();renderNotesSummary();if(typeof updateVacationTotals==='function')updateVacationTotals();
+}
+function setH(v){
+  document.getElementById('hrInp').value=v;
+  persistOtSelection();
+  closeM();
+}
+function closeM(){
+  document.getElementById('modal').style.display='none';
+  const actions=document.querySelector('.mact');if(actions)actions.style.display='flex';
+  document.querySelector('.sgrid').style.display='grid';
+}
 function saveDay(){
-  let h=(tSt==='absent'||tSt==='none'||tSt==='sick'||tSt==='annual')?0:(parseFloat(document.getElementById('hrInp').value)||0);
-  db[selKey]={status:tSt,hours:h};localStorage.setItem('gulf_att_v5',JSON.stringify(db));
-  closeM();render();renderNotesSummary();if(typeof updateVacationTotals==='function')updateVacationTotals();
+  persistOtSelection();
+  closeM();
 }
 render();
 loadFxRate();
