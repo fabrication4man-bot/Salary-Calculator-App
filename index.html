@@ -1842,7 +1842,7 @@ function openIndividualDashboard(push=true){
   if(push)history.pushState({gulfMode:'individual'},'',location.href.split('#')[0]+'#individual');
   window.scrollTo(0,0);
 }
-function openMonthFromDashboard(){const months=getAvailableMonths();if(months.length)openMonthDetail(months[0].y,months[0].m);}
+function openMonthFromDashboard(){const now=new Date();openMonthDetail(now.getFullYear(),now.getMonth());}
 function openMonthDetail(year,month,push=true){
   setGulfNav('dashboard');
   // Use the real legacy salary/attendance interface so all existing handlers and data remain connected.
