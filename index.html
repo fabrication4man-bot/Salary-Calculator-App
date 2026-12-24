@@ -126,7 +126,8 @@ button:active{filter:brightness(.96);transform:translateY(1px)}
 
 
 /* Daily Work Notes */
-.cell{position:relative}
+.cell{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.cell *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;pointer-events:none}
 .notes-card{margin-top:12px}
 .notes-toolbar{display:flex;gap:7px;align-items:center;margin:8px 0;flex-wrap:wrap}
 .notes-search{flex:1;min-width:150px;padding:9px 10px;border:1.5px solid #cbd5e1;border-radius:10px;font-weight:700}
