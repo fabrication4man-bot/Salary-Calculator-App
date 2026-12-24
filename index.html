@@ -743,7 +743,7 @@ function getDefaultStatusForDate(yr,mo,da){
   if(typeof getGccHolidayForDate==='function' && getGccHolidayForDate(key))return 'holiday';
   return date.getDay()===5?'friday':'present';
 }
-function defSt(yr,mo,da){return getDefaultStatusForDate(yr,mo,da)}
+function defSt(yr,mo,da){return 'none'}
 // Statutory sick-pay bands for the selected Gulf employment country.
 // Usage is tracked in the applicable entitlement period by getSickFractionForKey().
 function sickTierFraction(index,country){
@@ -1200,10 +1200,9 @@ function render(){
     if(r.status && r.status!=='none')hasMonthEntries=true;
     const gccHoliday=getGccHolidayForDate(holidayDateKey);
     let c=document.createElement('div');
-    c.className='cell '+r.status+(gccHoliday?' has-holiday':'')+(!gccHoliday?'':'');
-    if(gccHoliday && (!r.status || r.status==='none'))c.className='cell auto-holiday has-holiday';
+    c.className='cell '+(r.status||'none')+(gccHoliday?' has-holiday':'');
     let labels={present:'P',absent:'A',friday:'FRI',holiday:'HOL',sick:'SL',annual:'AL',none:'-' };
-    const statusLabel=(gccHoliday && (!r.status || r.status==='none'))?'HOL':(labels[r.status]||'-');
+    const statusLabel=labels[r.status]||'-';
     c.innerHTML=`<span>${d}</span><span class="sub">${statusLabel}</span>`;
     if(gccHoliday)c.innerHTML+=`<span class="holiday-name">${gccHoliday.name.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`;
     if(gccHoliday)c.title=gccHoliday.name+(gccHoliday.estimated?' — estimated; verify official announcement':'');
