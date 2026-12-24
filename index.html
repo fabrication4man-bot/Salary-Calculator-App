@@ -1278,7 +1278,8 @@ function tapDay(k,d,r){
     db[k]={status:qMode,hours:qMode==='present'?(r.hours||0):0};
     localStorage.setItem('gulf_att_v5',JSON.stringify(db));render();if(typeof updateVacationTotals==='function')updateVacationTotals();return;
   }
-  openDayEditor(k,d,r,false);
+  // Always show the full attendance editor on a tap so status choices and save controls remain visible.
+  openDayEditor(k,d,r,true);
 }
 function openDayEditor(k,d,r,showStatuses){
   const status=(db[k]&&db[k].status)?db[k].status:getDefaultStatusForDate(y,m,d);
