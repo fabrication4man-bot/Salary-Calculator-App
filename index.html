@@ -629,6 +629,19 @@ body.has-app-nav{padding-bottom:72px!important}
 <script>
 let dt=new Date(),y=dt.getFullYear(),m=dt.getMonth(),selKey=null,tSt='present',qMode='edit';
 let db=JSON.parse(localStorage.getItem('gulf_att_v5')||'{}');
+// One-time repair: the user confirmed no attendance was entered after 24 Dec 2026.
+// Remove only the unintended future dates; preserve all records through 24 Dec and all other months.
+(function(){
+  const repairKey='gulf_attendance_repair_dec2026_future_v1';
+  if(localStorage.getItem(repairKey)==='done')return;
+  let changed=false;
+  for(let day=25;day<=31;day++){
+    const key='2026-12-'+String(day).padStart(2,'0');
+    if(Object.prototype.hasOwnProperty.call(db,key)){delete db[key];changed=true;}
+  }
+  if(changed)localStorage.setItem('gulf_att_v5',JSON.stringify(db));
+  localStorage.setItem(repairKey,'done');
+})();
 let workNotes=JSON.parse(localStorage.getItem('gulf_work_notes_v1')||'{}');
 const newNoteDateEl=document.getElementById('newNoteDate');if(newNoteDateEl){const now=new Date();newNoteDateEl.value=now.toISOString().slice(0,10);}
 let activeNoteDate=null,activeNoteId=null;
