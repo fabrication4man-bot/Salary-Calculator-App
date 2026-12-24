@@ -1327,8 +1327,10 @@ function closeM(){
   if(modal)modal.style.display='none';
   const actions=document.querySelector('.mact');if(actions)actions.style.display='flex';
   document.querySelector('.sgrid').style.display='grid';
-  // Remove the editor's history entry when closing with an on-screen control.
-  if(wasOpen&&history.state&&history.state.gulfAttendanceEditor)history.back();
+  // Neutralize the editor history marker without navigating away from the calendar.
+  if(wasOpen&&history.state&&history.state.gulfAttendanceEditor){
+    history.replaceState({...history.state,gulfAttendanceEditor:false},'',location.href);
+  }
 }
 function saveDay(){
   persistOtSelection();
