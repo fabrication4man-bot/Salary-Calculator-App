@@ -1260,7 +1260,7 @@ function render(){
   document.getElementById('topRate').innerText=hr.toFixed(3)+' '+cur+'/HR';
   document.getElementById('rRate').innerText=`${dr.toFixed(3)} ${cur}/d | ${hr.toFixed(3)} ${cur}/h`;
   document.getElementById('rAtt').innerText=`${presentDays} Present | ${a} Absent | ${holidayDays} Holiday | ${f} Fri`;
-  document.getElementById('rPresentPay').innerText=(presentDays*dr).toFixed(3)+' '+cur;
+  document.getElementById('rPresentPay').innerText=(Math.max(0,payroll.paidBasicDays-holidayDays)*dr).toFixed(3)+' '+cur;
   document.getElementById('rHolidayBasicPay').innerText=(holidayDays*dr).toFixed(3)+' '+cur;
   document.getElementById('rSick').innerText=`${sl} days | unpaid/partial deduction ${sickDed.toFixed(3)} ${cfg.currency}`;
   document.getElementById('rNot').innerText=`${not}h (+${np.toFixed(3)} ${cfg.currency})`;
