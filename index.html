@@ -1278,8 +1278,8 @@ function tapDay(k,d,r){
     db[k]={status:qMode,hours:qMode==='present'?(r.hours||0):0};
     localStorage.setItem('gulf_att_v5',JSON.stringify(db));render();if(typeof updateVacationTotals==='function')updateVacationTotals();return;
   }
-  // Always show the full attendance editor on a tap so status choices and save controls remain visible.
-  openDayEditor(k,d,r,true);
+  // A normal tap saves the date's default status and opens only the optional OT editor.
+  openDayEditor(k,d,r,false);
 }
 function openDayEditor(k,d,r,showStatuses){
   const status=(db[k]&&db[k].status)?db[k].status:getDefaultStatusForDate(y,m,d);
@@ -1297,6 +1297,10 @@ function openDayEditor(k,d,r,showStatuses){
   const title=document.getElementById('hrLbl');
   if(title&&!showStatuses)title.innerText=status==='friday'?'Friday Duty OT Hours (1.5x):':status==='holiday'?'Holiday Duty OT Hours (2.0x):':'Optional Normal OT Hours (1.25x):';
   document.getElementById('modal').style.display='flex';
+  // Give the Android/browser Back button a modal history entry so it closes this editor first.
+  if(!history.state||!history.state.gulfAttendanceEditor){
+    history.pushState({...history.state,gulfAttendanceEditor:true},'',location.href);
+  }
 }
 function selSt(s){
   tSt=s;document.querySelectorAll('.sbtn').forEach(b=>b.classList.remove('act'));
@@ -1318,9 +1322,13 @@ function setH(v){
   closeM();
 }
 function closeM(){
-  document.getElementById('modal').style.display='none';
+  const modal=document.getElementById('modal');
+  const wasOpen=modal&&modal.style.display==='flex';
+  if(modal)modal.style.display='none';
   const actions=document.querySelector('.mact');if(actions)actions.style.display='flex';
   document.querySelector('.sgrid').style.display='grid';
+  // Remove the editor's history entry when closing with an on-screen control.
+  if(wasOpen&&history.state&&history.state.gulfAttendanceEditor)history.back();
 }
 function saveDay(){
   persistOtSelection();
@@ -1959,6 +1967,13 @@ function showAppHome(replace=true){
   if(replace)history.replaceState({gulfMode:'individual'},'',location.href.split('#')[0]+'#individual');
 }
 window.addEventListener('popstate',function(){
+  const attendanceModal=document.getElementById('modal');
+  if(attendanceModal&&attendanceModal.style.display==='flex'){
+    attendanceModal.style.display='none';
+    const actions=document.querySelector('.mact');if(actions)actions.style.display='flex';
+    const statusGrid=document.querySelector('.sgrid');if(statusGrid)statusGrid.style.display='grid';
+    return;
+  }
   if(appMode==='leave'){document.body.classList.remove('leave-mode');openIndividualDashboard(false);return;}
   if(appMode==='month'){openIndividualDashboard(false);return;}
   if(appMode!=='home')showAppHome(true);
