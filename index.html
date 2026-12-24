@@ -1969,9 +1969,11 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(route==='#team'){openAppMode('team',false);return;}
   if(route==='#notes'){openAllWorkNotes(false);return;}
   if(route==='#leave'){openLeaveDashboard(false);return;}
-  const monthMatch=route.match(/^#month-(\d{4})-(\d{1,2})$/);
-  if(monthMatch){const year=Number(monthMatch[1]),month=Number(monthMatch[2])-1;if(month>=0&&month<=11){openMonthDetail(year,month,false);return;}}
+  // Always open the real current month on a fresh app launch.
+  // A stale #month-YYYY-M route from a previously viewed month must not override it.
+  y=new Date().getFullYear();m=new Date().getMonth();
   openIndividualDashboard(false);
+  history.replaceState({gulfMode:'individual'},'',location.href.split('#')[0]+'#individual');
 });
 
 </script>
