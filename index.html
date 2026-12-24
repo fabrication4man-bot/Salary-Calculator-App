@@ -565,15 +565,15 @@ body.has-app-nav{padding-bottom:72px!important}
 <div class="modal-bg" id="modal"><div class="modal">
   <div style="font-weight:800;font-size:1.05rem;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none" id="mDate" onselectstart="return false" oncontextmenu="return false">Date</div>
   <div class="sgrid">
-    <div class="sbtn present" onclick="selSt('present')">&#10004; Present</div><div class="sbtn absent" onclick="selSt('absent')">&#10006; Absent</div>
-    <div class="sbtn friday" onclick="selSt('friday')">&#9733; Friday</div><div class="sbtn holiday" onclick="selSt('holiday')">&#9733; Holiday</div>
-    <div class="sbtn sick" onclick="selSt('sick')">✚ Sick Leave</div><div class="sbtn annual" onclick="selSt('annual')">Annual Leave</div>
-    <div class="sbtn none" onclick="selSt('none')">Clear / Blank</div>
+    <div class="sbtn present" onclick="chooseDayStatus('present')">&#10004; Present</div><div class="sbtn absent" onclick="chooseDayStatus('absent')">&#10006; Absent</div>
+    <div class="sbtn friday" onclick="chooseDayStatus('friday')">&#9733; Friday</div><div class="sbtn holiday" onclick="chooseDayStatus('holiday')">&#9733; Holiday</div>
+    <div class="sbtn sick" onclick="chooseDayStatus('sick')">✚ Sick Leave</div><div class="sbtn annual" onclick="chooseDayStatus('annual')">Annual Leave</div>
+    <div class="sbtn none" onclick="chooseDayStatus('none')">Clear / Blank</div>
   </div>
   <div id="hrBox" class="inp"><label id="hrLbl">Optional Overtime Hours:</label><input type="number" id="hrInp" value="0" min="0" max="24" step="0.5" onchange="persistOtSelection()">
     <div class="chips"><button class="chip" onclick="setH(0)">0h / No OT</button><button class="chip" onclick="setH(1)">+1h</button><button class="chip" onclick="setH(2)">+2h</button><button class="chip" onclick="setH(3)">+3h</button><button class="chip" onclick="setH(4)">+4h</button><button class="chip" onclick="setH(8)">8h</button><button class="chip" onclick="setH(10)">10h</button></div>
   </div>
-  <div class="mact"><button class="bcan" onclick="closeM()">Cancel</button><button class="bsave" onclick="saveDay()">Save Entry</button></div>
+  <div class="mact"><button class="bcan" onclick="closeM()">Cancel</button></div>
 </div></div>
 <!-- Share App / QR modal -->
 <div class="profile-modal-bg" id="moreMenuModal" onclick="if(event.target===this)closeMoreMenu()">
@@ -1314,6 +1314,11 @@ function selSt(s){
   let hb=document.getElementById('hrBox'),hl=document.getElementById('hrLbl');
   if(s==='absent'||s==='none'||s==='sick'||s==='annual')hb.style.display='none';
   else{hb.style.display='block';hl.innerText=s==='present'?'Optional Normal OT Hours (1.25x):':s==='friday'?'Friday Duty OT Hours (1.5x):':'Holiday Duty OT Hours (2.0x):';}
+}
+function chooseDayStatus(s){
+  selSt(s);
+  persistOtSelection();
+  closeM();
 }
 function persistOtSelection(){
   if(!selKey)return;
