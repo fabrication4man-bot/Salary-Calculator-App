@@ -8,7 +8,7 @@
     const basic=Math.max(0,Number(cfg.basic)||0), allowance=Math.max(0,Number(cfg.allow)||0);
     const currency=cfg.currency||'KWD', dailyRate=basic/26, hourlyRate=dailyRate/8;
     let presentDays=0,absentDays=0,fridayDays=0,sickDays=0,holidayDays=0;
-    let normalOT=0,fridayOT=0,holidayOT=0,sickDeduction=0,sickEarned=0,hasEntries=false;
+    let normalOT=0,fridayOT=0,holidayOT=0,sickDeduction=0,sickEarned=0,sickPaidDayEquivalent=0,hasEntries=false;
     const rows=[];
     for(let day=1;day<=totalDays;day++){
       const key=year+'-'+(month+1)+'-'+day;
@@ -24,8 +24,10 @@
         sickDays++;
         const fraction=typeof input.getSickFractionForKey==='function'?input.getSickFractionForKey(key):0;
         const sickDaily=dailyRate+(currency==='QAR'?0:allowance/26);
-        sickDeduction+=sickDaily*(1-fraction);
-        sickEarned+=sickDaily*fraction;
+        const paidFraction=Math.max(0,Math.min(1,Number(fraction)||0));
+        sickDeduction+=sickDaily*(1-paidFraction);
+        sickEarned+=sickDaily*paidFraction;
+        sickPaidDayEquivalent+=paidFraction;
       }
       const labels={present:'Present',absent:'Absent',friday:'Friday Duty',holiday:'Holiday Duty',sick:'Sick Leave',none:'Blank / Not Marked'};
       rows.push({day,status:labels[status]||status,hours:hours>0?hours+' h':'—'});
@@ -33,10 +35,15 @@
     const normalOTPay=normalOT*hourlyRate*1.25;
     const fridayOTPay=fridayOT*hourlyRate*1.5;
     const holidayOTPay=holidayOT*hourlyRate*2;
+    // Monthly basic/allowance pay is capped at 26 paid-day equivalents.
+    // Present, paid sick leave and holiday duty count toward that cap.
+    // Friday is separate overtime and never counts as a normal paid day.
     const dutyDays=presentDays+holidayDays;
-    const earnedAllowance=allowance/26*dutyDays;
-    const net=hasEntries?Math.max(0,dutyDays*dailyRate+sickEarned+earnedAllowance+normalOTPay+fridayOTPay+holidayOTPay):0;
-    return {version:VERSION,year,month,totalDays,currency,dailyRate,hourlyRate,presentDays,absentDays,fridayDays,sickDays,holidayDays,normalOT,fridayOT,holidayOT,normalOTPay,fridayOTPay,holidayOTPay,sickDeduction,sickEarned,earnedAllowance,dutyDays,hasEntries,net,rows};
+    const paidDayEquivalent=dutyDays+sickPaidDayEquivalent;
+    const paidBasicDays=Math.min(26,paidDayEquivalent);
+    const earnedAllowance=allowance/26*paidBasicDays;
+    const net=hasEntries?Math.max(0,paidBasicDays*dailyRate+earnedAllowance+normalOTPay+fridayOTPay+holidayOTPay):0;
+    return {version:VERSION,year,month,totalDays,currency,dailyRate,hourlyRate,presentDays,absentDays,fridayDays,sickDays,holidayDays,normalOT,fridayOT,holidayOT,normalOTPay,fridayOTPay,holidayOTPay,sickDeduction,sickEarned,sickPaidDayEquivalent,paidDayEquivalent,paidBasicDays,earnedAllowance,dutyDays,hasEntries,net,rows};
   }
   function runSelfTests(){
     const cfg={basic:260,allow:0,currency:'KWD'};
