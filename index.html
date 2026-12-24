@@ -1283,11 +1283,16 @@ function tapDay(k,d,r){
   openDayEditor(k,d,r,false);
 }
 function openDayEditor(k,d,r,showStatuses){
-  const status=(db[k]&&db[k].status)?db[k].status:getDefaultStatusForDate(y,m,d);
+  const savedStatus=db[k]&&db[k].status;
+  // A normal tap on a blank date must assign its calendar default, not keep "none".
+  // Long-press still opens the full override menu with the saved status unchanged.
+  const status=showStatuses
+    ?(savedStatus||getDefaultStatusForDate(y,m,d))
+    :(savedStatus&&savedStatus!=='none'?savedStatus:getDefaultStatusForDate(y,m,d));
   selKey=k;
   document.getElementById('mDate').innerText=`Date: ${d}/${m+1}/${y}`;
   document.querySelector('.sgrid').style.display=showStatuses?'grid':'none';
-  if(!showStatuses&&!db[k]){
+  if(!showStatuses&&(!savedStatus||savedStatus==='none')){
     db[k]={status,hours:0};
     localStorage.setItem('gulf_att_v5',JSON.stringify(db));
   }
