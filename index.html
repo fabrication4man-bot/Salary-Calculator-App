@@ -566,7 +566,7 @@ body.has-app-nav{padding-bottom:72px!important}
   <div class="sgrid">
     <div class="sbtn present" onclick="selSt('present')">&#10004; Present</div><div class="sbtn absent" onclick="selSt('absent')">&#10006; Absent</div>
     <div class="sbtn friday" onclick="selSt('friday')">&#9733; Friday</div><div class="sbtn holiday" onclick="selSt('holiday')">&#9733; Holiday</div>
-    <div class="sbtn sick" onclick="selSt('sick')">✚ Sick Leave</div>
+    <div class="sbtn sick" onclick="selSt('sick')">✚ Sick Leave</div><div class="sbtn annual" onclick="selSt('annual')">Annual Leave</div>
     <div class="sbtn none" onclick="selSt('none')">Clear / Blank</div>
   </div>
   <div id="hrBox" class="inp"><label id="hrLbl">Overtime Hours:</label><input type="number" id="hrInp" value="0" min="0" max="24" step="0.5">
@@ -737,7 +737,13 @@ function setMode(md){
   document.getElementById('modeBadge').innerText=lbl[md];
 }
 function chgM(d){m+=d;if(m<0){m=11;y--}if(m>11){m=0;y++}render();if(typeof refreshGccHolidays==='function')refreshGccHolidays(false)}
-function defSt(yr,mo,da){return 'none'}
+function getDefaultStatusForDate(yr,mo,da){
+  const date=new Date(yr,mo,da);
+  const key=`${yr}-${String(mo+1).padStart(2,'0')}-${String(da).padStart(2,'0')}`;
+  if(typeof getGccHolidayForDate==='function' && getGccHolidayForDate(key))return 'holiday';
+  return date.getDay()===5?'friday':'present';
+}
+function defSt(yr,mo,da){return getDefaultStatusForDate(yr,mo,da)}
 // Statutory sick-pay bands for the selected Gulf employment country.
 // Usage is tracked in the applicable entitlement period by getSickFractionForKey().
 function sickTierFraction(index,country){
@@ -1202,7 +1208,18 @@ function render(){
     if(gccHoliday)c.innerHTML+=`<span class="holiday-name">${gccHoliday.name.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`;
     if(gccHoliday)c.title=gccHoliday.name+(gccHoliday.estimated?' — estimated; verify official announcement':'');
     if(r.hours>0&&r.status!=='absent'&&r.status!=='none'&&r.status!=='sick'&&r.status!=='annual')c.innerHTML+=`<span class="otb">+${r.hours}h</span>`;
-    c.onclick=()=>tapDay(k,d,r);g.appendChild(c);
+    let pressTimer=null;
+    c.addEventListener('pointerdown',()=>{
+      c._longPressHandled=false;
+      pressTimer=setTimeout(()=>{
+        c._longPressHandled=true;
+        openDayEditor(k,d,r,true);
+      },550);
+    });
+    ['pointerup','pointerleave','pointercancel'].forEach(ev=>c.addEventListener(ev,()=>{if(pressTimer){clearTimeout(pressTimer);pressTimer=null}}));
+    c.addEventListener('contextmenu',ev=>ev.preventDefault());
+    c.onclick=()=>{if(c._longPressHandled){c._longPressHandled=false;return}tapDay(k,d,r)};
+    g.appendChild(c);
     if(r.status==='present'){p++;presentDays++;not+=parseFloat(r.hours||0)}
     else if(r.status==='annual'){presentDays++;}
     else if(r.status==='absent')a++;
@@ -1249,8 +1266,19 @@ function tapDay(k,d,r){
     db[k]={status:qMode,hours:qMode==='present'?(r.hours||0):0};
     localStorage.setItem('gulf_att_v5',JSON.stringify(db));render();if(typeof updateVacationTotals==='function')updateVacationTotals();return;
   }
-  selKey=k;document.getElementById('mDate').innerText=`Date: ${d}/${m+1}/${y}`;
-  document.getElementById('hrInp').value=r.hours||0;selSt(r.status);
+  openDayEditor(k,d,r,false);
+}
+function openDayEditor(k,d,r,showStatuses){
+  const status=(db[k]&&db[k].status)?db[k].status:getDefaultStatusForDate(y,m,d);
+  selKey=k;
+  document.getElementById('mDate').innerText=`Date: ${d}/${m+1}/${y}`;
+  document.querySelector('.sgrid').style.display=showStatuses?'grid':'none';
+  if(!showStatuses&&!db[k]){
+    db[k]={status,hours:0};
+    localStorage.setItem('gulf_att_v5',JSON.stringify(db));
+  }
+  document.getElementById('hrInp').value=(db[k]&&db[k].hours)||r.hours||0;
+  selSt(status);
   document.getElementById('modal').style.display='flex';
 }
 function selSt(s){
