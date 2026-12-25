@@ -32,17 +32,21 @@
       const labels={present:'Present',absent:'Absent',friday:'Friday Duty',holiday:'Holiday Duty',sick:'Sick Leave',none:'Blank / Not Marked'};
       rows.push({day,status:labels[status]||status,hours:hours>0?hours+' h':'—'});
     }
-    const normalOTPay=normalOT*hourlyRate*1.25;
-    const fridayOTPay=fridayOT*hourlyRate*1.5;
-    const holidayOTPay=holidayOT*hourlyRate*2;
+    const roundMoney=value=>Math.round((Number(value)+Number.EPSILON)*1000)/1000;
+    const normalOTPay=roundMoney(normalOT*hourlyRate*1.25);
+    const fridayOTPay=roundMoney(fridayOT*hourlyRate*1.5);
+    const holidayOTPay=roundMoney(holidayOT*hourlyRate*2);
     // Monthly basic/allowance pay is capped at 26 paid-day equivalents.
     // Present, paid sick leave and holiday duty count toward that cap.
     // Friday is separate overtime and never counts as a normal paid day.
     const dutyDays=presentDays+holidayDays;
     const paidDayEquivalent=dutyDays+sickPaidDayEquivalent;
     const paidBasicDays=Math.min(26,paidDayEquivalent);
-    const earnedAllowance=allowance/26*paidBasicDays;
-    const net=hasEntries?Math.max(0,paidBasicDays*dailyRate+earnedAllowance+normalOTPay+fridayOTPay+holidayOTPay):0;
+    const earnedAllowance=roundMoney(allowance/26*paidBasicDays);
+    const roundedBasicPay=roundMoney(paidBasicDays*dailyRate);
+    // Net is the sum of the same 3-decimal amounts displayed in the breakdown.
+    // This avoids a one-fils mismatch caused by summing hidden fractional fils.
+    const net=hasEntries?roundMoney(Math.max(0,roundedBasicPay+earnedAllowance+normalOTPay+fridayOTPay+holidayOTPay)):0;
     return {version:VERSION,year,month,totalDays,currency,dailyRate,hourlyRate,presentDays,absentDays,fridayDays,sickDays,holidayDays,normalOT,fridayOT,holidayOT,normalOTPay,fridayOTPay,holidayOTPay,sickDeduction,sickEarned,sickPaidDayEquivalent,paidDayEquivalent,paidBasicDays,earnedAllowance,dutyDays,hasEntries,net,rows};
   }
   function runSelfTests(){
@@ -50,13 +54,18 @@
     const check=(name,db,expected)=>{const r=calculateMonth({cfg,db,year:2026,month:0,getSickFractionForKey:()=>1});return {name,passed:Math.abs(r.net-expected)<1e-9,actual:r.net,expected};};
     const tests=[
       check('one present day',{ '2026-1-1':{status:'present',hours:0}},10),
-      check('one normal OT hour',{ '2026-1-1':{status:'present',hours:1}},11.5625),
+      check('one normal OT hour',{ '2026-1-1':{status:'present',hours:1}},11.563),
       check('one Friday OT hour',{ '2026-1-1':{status:'friday',hours:1}},1.875),
-      check('one holiday OT hour',{ '2026-1-1':{status:'holiday',hours:1}},12.5),
+      check('one holiday OT hour',{ '2026-1-1':{status:'holiday',hours:1}},12.500),
       check('26 present plus one fully paid sick day stays at 26 days',{...Object.fromEntries(Array.from({length:26},(_,i)=>['2026-1-'+(i+1),{status:'present',hours:0}])), '2026-1-27':{status:'sick',hours:0}},260),
       check('25 present plus one fully paid sick day pays 26 days',{...Object.fromEntries(Array.from({length:25},(_,i)=>['2026-1-'+(i+1),{status:'present',hours:0}])), '2026-1-26':{status:'sick',hours:0}},260),
       check('27 present days capped at 26 while all 27 OT hours are paid',{...Object.fromEntries(Array.from({length:27},(_,i)=>['2026-1-'+(i+1),{status:'present',hours:1}]))},302.1875)
     ];
+    tests.push(check('rounded displayed payroll components sum to net',{
+      ...Object.fromEntries(Array.from({length:26},(_,i)=>['2026-1-'+(i+1),{status:'present',hours:0}])),
+      '2026-1-27':{status:'present',hours:38},
+      '2026-1-28':{status:'friday',hours:30}
+    },303.390));
     return {passed:tests.every(t=>t.passed),tests};
   }
 
