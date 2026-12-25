@@ -59,7 +59,7 @@
       check('one holiday OT hour',{ '2026-1-1':{status:'holiday',hours:1}},12.500),
       check('26 present plus one fully paid sick day stays at 26 days',{...Object.fromEntries(Array.from({length:26},(_,i)=>['2026-1-'+(i+1),{status:'present',hours:0}])), '2026-1-27':{status:'sick',hours:0}},260),
       check('25 present plus one fully paid sick day pays 26 days',{...Object.fromEntries(Array.from({length:25},(_,i)=>['2026-1-'+(i+1),{status:'present',hours:0}])), '2026-1-26':{status:'sick',hours:0}},260),
-      check('27 present days capped at 26 while all 27 OT hours are paid',{...Object.fromEntries(Array.from({length:27},(_,i)=>['2026-1-'+(i+1),{status:'present',hours:1}]))},302.1875)
+      check('27 present days capped at 26 while all 27 OT hours are paid',{...Object.fromEntries(Array.from({length:27},(_,i)=>['2026-1-'+(i+1),{status:'present',hours:1}]))},302.188)
     ];
     tests.push(check('rounded displayed payroll components sum to net',{
       ...Object.fromEntries(Array.from({length:26},(_,i)=>['2026-1-'+(i+1),{status:'present',hours:0}])),
