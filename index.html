@@ -37,12 +37,14 @@ body{margin:0;padding:12px;background:#f1f5f9;color:#0f172a}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .inp label{display:block;font-size:.72rem;font-weight:700;color:#64748b;margin-bottom:4px}
 .inp input,.inp select{width:100%;padding:8px;border:1.5px solid #cbd5e1;border-radius:10px;font-weight:800;font-size:.9rem;background:#fff;color:#0f172a}
-.qbar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.qbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
 .qbtn{padding:10px 4px;border-radius:10px;border:1.5px solid #e2e8f0;background:#f8fafc;font-size:.75rem;font-weight:800;cursor:pointer;text-align:center;color:#334155;line-height:1.3}
 .qbtn small{display:block;font-size:.62rem;font-weight:600;opacity:.8;margin-top:2px}
 .qbtn.act-edit{background:#0b1f42;color:#fff;border-color:#e3ad35}
 .qbtn.act-present{background:#16a34a;color:#fff;border-color:#16a34a}
 .qbtn.act-absent{background:#dc2626;color:#fff;border-color:#dc2626}
+.qbtn.act-sick{background:#ea580c;color:#fff;border-color:#ea580c}
+.qbtn.act-holiday{background:#9333ea;color:#fff;border-color:#9333ea}
 .qbtn.act-none{background:#475569;color:#fff;border-color:#475569}
 .nav{display:flex;justify-content:space-between;align-items:center}
 .nav button{background:#f1f5f9;border:1.5px solid #cbd5e1;padding:8px 14px;border-radius:10px;font-weight:800;cursor:pointer;color:#0f172a;font-size:.82rem}
@@ -483,6 +485,8 @@ body.has-app-nav{padding-bottom:72px!important}
       <button class="qbtn act-edit" id="m-edit" onclick="setMode('edit')">&#9998; OT / Edit<small>Detailed Popup</small></button>
       <button class="qbtn" id="m-present" onclick="setMode('present')">&#10004; Present<small>Quick Green</small></button>
       <button class="qbtn" id="m-absent" onclick="setMode('absent')">&#10006; Absent<small>Quick Red</small></button>
+      <button class="qbtn" id="m-sick" onclick="setMode('sick')">&#10084; Sick Leave<small>Quick Orange</small></button>
+      <button class="qbtn" id="m-holiday" onclick="setMode('holiday')">&#9733; Holiday<small>Quick Purple</small></button>
       <button class="qbtn" id="m-none" onclick="setMode('none')">&#9003; Clear<small>Reset Date</small></button>
     </div>
   </div>
@@ -753,8 +757,8 @@ function saveCfg(){
 }
 function setMode(md){
   qMode=md;
-  ['edit','present','absent','none'].forEach(k=>document.getElementById('m-'+k).className='qbtn'+(k===md?' act-'+k:''));
-  let lbl={edit:'Detailed OT Mode',present:'Quick Present Mode',absent:'Quick Absent Mode',none:'Quick Clear Mode'};
+  ['edit','present','absent','sick','holiday','none'].forEach(k=>document.getElementById('m-'+k).className='qbtn'+(k===md?' act-'+k:''));
+  let lbl={edit:'Detailed OT Mode',present:'Quick Present Mode',absent:'Quick Absent Mode',sick:'Quick Sick Leave Mode',holiday:'Quick Holiday Mode',none:'Quick Clear Mode'};
   document.getElementById('modeBadge').innerText=lbl[md];
 }
 function chgM(d){m+=d;if(m<0){m=11;y--}if(m>11){m=0;y++}render();if(typeof refreshGccHolidays==='function')refreshGccHolidays(false)}
