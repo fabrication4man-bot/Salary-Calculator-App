@@ -630,6 +630,13 @@ body.has-app-nav{padding-bottom:72px!important}
 <script>
 let dt=new Date(),y=dt.getFullYear(),m=dt.getMonth(),selKey=null,tSt='present',qMode='edit';
 let db=JSON.parse(localStorage.getItem('gulf_att_v5')||'{}');
+(function(){
+  const repairKey='gulf_attendance_unmarked_jan1_2027_v1';
+  if(localStorage.getItem(repairKey)==='done')return;
+  const key='2027-1-1';
+  if(db[key]&&db[key].status==='present'){delete db[key];localStorage.setItem('gulf_att_v5',JSON.stringify(db));}
+  localStorage.setItem(repairKey,'done');
+})();
 // One-time repair: the user confirmed no attendance was entered after 24 Dec 2026.
 // Remove only the unintended future dates; preserve all records through 24 Dec and all other months.
 (function(){
@@ -1261,14 +1268,14 @@ function render(){
   document.getElementById('topRate').innerText=hr.toFixed(3)+' '+cur+'/HR';
   document.getElementById('rRate').innerText=`${dr.toFixed(3)} ${cur}/d | ${hr.toFixed(3)} ${cur}/h`;
   document.getElementById('rAtt').innerText=`${presentDays} Present | ${a} Absent | ${holidayDays} Holiday | ${f} Fri`;
-  document.getElementById('rPresentPay').innerText=(Math.max(0,payroll.paidBasicDays-holidayDays)*dr).toFixed(3)+' '+cur;
+  document.getElementById('rPresentPay').innerText=Math.max(0,(payroll.paidBasicDays-holidayDays)*dr-absDed).toFixed(3)+' '+cur;
   document.getElementById('rHolidayBasicPay').innerText=(holidayDays*dr).toFixed(3)+' '+cur;
   document.getElementById('rSick').innerText=`${sl} days | unpaid/partial deduction ${sickDed.toFixed(3)} ${cfg.currency}`;
   document.getElementById('rNot').innerText=`${not}h (+${np.toFixed(3)} ${cfg.currency})`;
   document.getElementById('rFot').innerText=`${fot}h (+${fp.toFixed(3)} ${cfg.currency})`;
   document.getElementById('rHot').innerText=`${hot}h (+${hp.toFixed(3)} ${cfg.currency})`;
   document.getElementById('rAll').innerText=`+ ${cfg.allow.toFixed(3)} ${cfg.currency}`;
-  document.getElementById('rDed').innerText=cfg.mode==='earned'?`Earned mode; sick deduction ${sickDed.toFixed(3)} ${cfg.currency}`:`- ${deductions.toFixed(3)} ${cfg.currency}`;
+  document.getElementById('rDed').innerText=cfg.mode==='earned'?`Absent deduction ${absDed.toFixed(3)} + sick deduction ${sickDed.toFixed(3)} ${cfg.currency}`:`- ${deductions.toFixed(3)} ${cfg.currency}`;
   document.getElementById('rNet').innerText=Number(finalNet).toFixed(3)+' '+cfg.currency;
   updateInrDisplay(Number(finalNet));
   renderNotesSummary();
@@ -1279,23 +1286,16 @@ function tapDay(k,d,r){
     db[k]={status:qMode,hours:qMode==='present'?(r.hours||0):0};
     localStorage.setItem('gulf_att_v5',JSON.stringify(db));render();if(typeof updateVacationTotals==='function')updateVacationTotals();return;
   }
-  // A normal tap saves the date's default status and opens only the optional OT editor.
+  // A normal tap never marks a blank date. Use long-press to choose and save a status.
   openDayEditor(k,d,r,false);
 }
 function openDayEditor(k,d,r,showStatuses){
   const savedStatus=db[k]&&db[k].status;
-  // A normal tap on a blank date must assign its calendar default, not keep "none".
-  // Long-press still opens the full override menu with the saved status unchanged.
-  const status=showStatuses
-    ?(savedStatus||getDefaultStatusForDate(y,m,d))
-    :(savedStatus&&savedStatus!=='none'?savedStatus:getDefaultStatusForDate(y,m,d));
+  // Blank dates remain unmarked on a normal tap; long-press opens status choices.
+  const status=savedStatus&&savedStatus!=='none'?savedStatus:'none';
   selKey=k;
   document.getElementById('mDate').innerText=`Date: ${d}/${m+1}/${y}`;
   document.querySelector('.sgrid').style.display=showStatuses?'grid':'none';
-  if(!showStatuses&&(!savedStatus||savedStatus==='none')){
-    db[k]={status,hours:0};
-    localStorage.setItem('gulf_att_v5',JSON.stringify(db));
-  }
   document.getElementById('hrInp').value=(db[k]&&db[k].hours)||r.hours||0;
   selSt(status);
   const actions=document.querySelector('.mact');
