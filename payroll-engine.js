@@ -44,10 +44,13 @@
     const paidBasicDays=Math.min(26,paidDayEquivalent);
     const earnedAllowance=roundMoney(allowance/26*paidBasicDays);
     const roundedBasicPay=roundMoney(paidBasicDays*dailyRate);
+    // Absence is deducted from basic pay even when the month has a 27th working day.
+    // OT remains calculated from the full monthly basic salary and every recorded OT hour.
+    const absentDeduction=roundMoney(absentDays*dailyRate);
+    const roundedSickDeduction=roundMoney(sickDeduction);
     // Net is the sum of the same 3-decimal amounts displayed in the breakdown.
-    // This avoids a one-fils mismatch caused by summing hidden fractional fils.
-    const net=hasEntries?roundMoney(Math.max(0,roundedBasicPay+earnedAllowance+normalOTPay+fridayOTPay+holidayOTPay)):0;
-    return {version:VERSION,year,month,totalDays,currency,dailyRate,hourlyRate,presentDays,absentDays,fridayDays,sickDays,holidayDays,normalOT,fridayOT,holidayOT,normalOTPay,fridayOTPay,holidayOTPay,sickDeduction,sickEarned,sickPaidDayEquivalent,paidDayEquivalent,paidBasicDays,earnedAllowance,dutyDays,hasEntries,net,rows};
+    const net=hasEntries?roundMoney(Math.max(0,roundedBasicPay+earnedAllowance+normalOTPay+fridayOTPay+holidayOTPay-absentDeduction-roundedSickDeduction)):0;
+    return {version:VERSION,year,month,totalDays,currency,dailyRate,hourlyRate,presentDays,absentDays,fridayDays,sickDays,holidayDays,normalOT,fridayOT,holidayOT,normalOTPay,fridayOTPay,holidayOTPay,sickDeduction:roundedSickDeduction,sickEarned,sickPaidDayEquivalent,paidDayEquivalent,paidBasicDays,earnedAllowance,dutyDays,absentDeduction,hasEntries,net,rows};
   }
   function runSelfTests(){
     const cfg={basic:260,allow:0,currency:'KWD'};
@@ -59,6 +62,7 @@
       check('one holiday OT hour',{ '2026-1-1':{status:'holiday',hours:1}},12.500),
       check('26 present plus one fully paid sick day stays at 26 days',{...Object.fromEntries(Array.from({length:26},(_,i)=>['2026-1-'+(i+1),{status:'present',hours:0}])), '2026-1-27':{status:'sick',hours:0}},260),
       check('25 present plus one fully paid sick day pays 26 days',{...Object.fromEntries(Array.from({length:25},(_,i)=>['2026-1-'+(i+1),{status:'present',hours:0}])), '2026-1-26':{status:'sick',hours:0}},260),
+      check('25 present plus one absent and one fully paid sick day deducts one basic day',{...Object.fromEntries(Array.from({length:25},(_,i)=>['2026-1-'+(i+1),{status:'present',hours:0}])), '2026-1-26':{status:'absent',hours:0}, '2026-1-27':{status:'sick',hours:0}},250),
       check('27 present days capped at 26 while all 27 OT hours are paid',{...Object.fromEntries(Array.from({length:27},(_,i)=>['2026-1-'+(i+1),{status:'present',hours:1}]))},302.188)
     ];
     tests.push(check('rounded displayed payroll components sum to net',{
