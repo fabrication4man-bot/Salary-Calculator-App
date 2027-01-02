@@ -2,6 +2,38 @@
 (function(root){
   'use strict';
   const VERSION='1.0.0';
+  // Statutory sick-pay bands for the six GCC countries supported by this app.
+  // These are base-law estimates; contract, sector, medical proof and later amendments may differ.
+  function sickTierFraction(index,country){
+    const bands={
+      KWD:[[15,1],[10,.75],[10,.50],[10,.25],[30,0]],
+      SAR:[[30,1],[60,.75],[30,0]],
+      AED:[[15,1],[30,.50],[45,0]],
+      QAR:[[14,1],[28,.50]],
+      BHD:[[15,1],[20,.50],[20,0]],
+      OMR:[[21,1],[14,.75],[35,.50],[112,.35]]
+    };
+    let remaining=Math.max(1,Math.floor(Number(index)||1));
+    for(const [days,fraction] of (bands[country]||[])){
+      if(remaining<=days)return fraction;
+      remaining-=days;
+    }
+    return 0;
+  }
+  function runSickLeaveTests(){
+    const cases=[
+      ['Kuwait day 15 full',15,'KWD',1],['Kuwait day 16 75%',16,'KWD',.75],
+      ['Kuwait day 26 50%',26,'KWD',.5],['Kuwait day 36 25%',36,'KWD',.25],['Kuwait day 46 unpaid',46,'KWD',0],
+      ['Saudi day 30 full',30,'SAR',1],['Saudi day 31 75%',31,'SAR',.75],['Saudi day 91 unpaid',91,'SAR',0],
+      ['UAE day 15 full',15,'AED',1],['UAE day 16 half',16,'AED',.5],['UAE day 46 unpaid',46,'AED',0],
+      ['Qatar day 14 full',14,'QAR',1],['Qatar day 15 half',15,'QAR',.5],['Qatar day 43 unpaid',43,'QAR',0],
+      ['Bahrain day 15 full',15,'BHD',1],['Bahrain day 16 half',16,'BHD',.5],['Bahrain day 36 unpaid',36,'BHD',0],
+      ['Oman day 21 full',21,'OMR',1],['Oman day 22 75%',22,'OMR',.75],['Oman day 36 half',36,'OMR',.5],['Oman day 71 35%',71,'OMR',.35],['Oman day 183 unpaid',183,'OMR',0]
+    ];
+    const tests=cases.map(([name,index,country,expected])=>{const actual=sickTierFraction(index,country);return {name,passed:actual===expected,actual,expected};});
+    tests.push({name:'Unsupported currency returns unpaid / unsupported band',passed:sickTierFraction(1,'USD')===0,actual:sickTierFraction(1,'USD'),expected:0});
+    return {passed:tests.every(t=>t.passed),tests};
+  }
   function calculateMonth(input){
     const cfg=input.cfg||{}, db=input.db||{}, year=Number(input.year), month=Number(input.month);
     const totalDays=new Date(year,month+1,0).getDate();
@@ -231,5 +263,5 @@
     const amount=Math.max(0,raw*multiplier);
     return {supported:true,eligible,amount:Math.round(amount*1000)/1000,rawAmount:Math.round(raw*1000)/1000,serviceYears:Math.round(years*10000)/10000,wageBasis:wage,multiplier,note,reason:reason};
   }
-  root.GulfPayrollEngine={version:VERSION,calculateMonth,runSelfTests,calculateAnnualLeave,runAnnualLeaveTests,calculateEndOfService};
+  root.GulfPayrollEngine={version:VERSION,calculateMonth,runSelfTests,sickTierFraction,runSickLeaveTests,calculateAnnualLeave,runAnnualLeaveTests,calculateEndOfService};
 })(window);
