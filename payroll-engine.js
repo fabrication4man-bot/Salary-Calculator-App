@@ -50,7 +50,7 @@
     const roundedSickDeduction=roundMoney(sickDeduction);
     // Net is the sum of the same 3-decimal amounts displayed in the breakdown.
     const net=hasEntries?roundMoney(Math.max(0,roundedBasicPay+earnedAllowance+normalOTPay+fridayOTPay+holidayOTPay-absentDeduction-roundedSickDeduction)):0;
-    return {version:VERSION,year,month,totalDays,currency,dailyRate,hourlyRate,presentDays,absentDays,fridayDays,sickDays,holidayDays,normalOT,fridayOT,holidayOT,normalOTPay,fridayOTPay,holidayOTPay,sickDeduction:roundedSickDeduction,sickEarned,sickPaidDayEquivalent,paidDayEquivalent,paidBasicDays,earnedAllowance,dutyDays,absentDeduction,hasEntries,net,rows};
+    return {version:VERSION,year,month,totalDays,currency,dailyRate,hourlyRate,presentDays,absentDays,fridayDays,sickDays,holidayDays,normalOT,fridayOT,holidayOT,normalOTPay,fridayOTPay,holidayOTPay,sickDeduction:roundedSickDeduction,sickEarned,sickPaidDayEquivalent,paidDayEquivalent,paidBasicDays,roundedBasicPay,earnedAllowance,dutyDays,absentDeduction,hasEntries,net,rows};
   }
   function runSelfTests(){
     const cfg={basic:260,allow:0,currency:'KWD'};
