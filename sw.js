@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'gulf-salary-app-v2027-01-02-63';
+const CACHE_NAME = 'gulf-salary-app-v2027-01-02-64';
 
 const APP_FILES = [
   './',
