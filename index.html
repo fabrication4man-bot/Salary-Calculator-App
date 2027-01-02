@@ -1348,11 +1348,13 @@ render();
 loadFxRate();
 if(typeof refreshGccHolidays==='function')refreshGccHolidays(false);
 window.addEventListener('online',()=>{refreshGccHolidays(true);loadFxRate();});
+window.addEventListener('pageshow',()=>{if(navigator.onLine)loadFxRate(true);});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine)loadFxRate(true);});
 setInterval(()=>{if(navigator.onLine)loadFxRate();},60*1000);
 setInterval(()=>refreshGccHolidays(false),12*60*60*1000);
 if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(err => console.log('Offline cache setup failed', err))); }
 
-function retryFxRate(){loadFxRate();}
+function retryFxRate(){loadFxRate(true);}
 function saveTargetCurrency(){
   const el=document.getElementById('targetCurrencyInp');
   if(el)localStorage.setItem(targetCurrencyKey,el.value||'INR');
@@ -1414,8 +1416,9 @@ function updateInrDisplay(net){
     out.innerText='Rate unavailable';
   }
 }
-async function loadFxRate(){
-  if(fxLoading)return;
+async function loadFxRate(force=false){
+  // A manual refresh must start a new network request even if an earlier sync is still pending.
+  if(fxLoading&&!force)return;
   fxLoading=true;
   const requestId=++fxRequestId;
   const cur=cfg.currency||'KWD';
