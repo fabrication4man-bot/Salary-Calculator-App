@@ -11,13 +11,13 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Gulf Duty &amp; Salary Pro</title>
+<title>OnePoint Duty</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b1f42">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="mobile-web-app-title" content="Gulf Salary Pro">
+<meta name="mobile-web-app-title" content="OnePoint Duty">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -273,12 +273,12 @@ body.has-app-nav{padding-bottom:72px!important}
 </head>
 <body class="app-home-mode">
 <div class="app-modebar" id="appModeBar">
-  <div class="app-modebar-inner"><button type="button" onclick="showAppHome()">⌂ Home</button><span class="mode-label" id="modeBarLabel">Gulf Salary Calculator</span><span style="width:58px"></span></div>
+  <div class="app-modebar-inner"><button type="button" onclick="showAppHome()">⌂ Home</button><span class="mode-label" id="modeBarLabel">OnePoint Duty</span><span style="width:58px"></span></div>
 </div>
 
 <section class="app-home" id="appHome">
   <div class="app-home-hero">
-    <div style="font-size:.65rem;font-weight:900;color:#f5ce71;letter-spacing:.5px">GULF SALARY CALCULATOR</div>
+    <div style="font-size:.65rem;font-weight:900;color:#f5ce71;letter-spacing:.5px">ONEPOINT DUTY</div>
     <h1>Work • Attendance • Salary</h1>
     <p>Choose how you want to use the app. Your existing salary and attendance records stay on this device.</p>
   </div>
@@ -293,7 +293,7 @@ body.has-app-nav{padding-bottom:72px!important}
   </div>
 
   <div class="home-ad">
-    <div class="home-ad-head"><span class="ad-tag">ADVERTISEMENT</span><h3>Share Gulf Salary Calculator</h3></div>
+    <div class="home-ad-head"><span class="ad-tag">ADVERTISEMENT</span><h3>Share OnePoint Duty</h3></div>
     <p>Share the app with another worker or scan the QR code to open the app and download the Android version.</p>
     <div class="home-ad-actions">
       <button type="button" class="primary" onclick="openSharePanel()">🔗 Share App</button>
@@ -307,7 +307,7 @@ body.has-app-nav{padding-bottom:72px!important}
 
 <section class="individual-dashboard redesigned-dashboard" id="individualDashboard" style="display:none">
   <header class="new-dash-header">
-    <div class="new-dash-brand"><span class="hardhat">⛑️</span><div><h1>Gulf Salary Calculator</h1><p>Work • Attendance • Salary</p></div></div>
+    <div class="new-dash-brand"><span class="hardhat">⛑️</span><div><h1>OnePoint Duty</h1><p>Work • Attendance • Salary</p></div></div>
 
   </header>
   <div class="new-dash-content">
@@ -451,12 +451,12 @@ body.has-app-nav{padding-bottom:72px!important}
     <div class="profile-actions"><button type="button" class="cancel" onclick="closeWorkerEditor()">Cancel</button><button type="button" class="save" onclick="saveWorker()">Save Worker</button></div>
   </div>
 </div>
-<header><div class='wrap brandhead'><div class="brandmark" aria-label="Gulf Duty & Salary Pro logo"><img src="./icon-192.png" alt="Gulf Duty & Salary Pro" width="68" height="68" style="width:100%;height:100%;object-fit:contain;display:block"></div><div class='brandcopy'><h1>Gulf Duty &amp; Salary <span>Pro</span></h1><p>Work Smart · Calculate Easy · Plan Better</p></div></div></header>
+<header><div class='wrap brandhead'><div class="brandmark" aria-label="OnePoint Duty logo"><img src="./icon-192.png" alt="OnePoint Duty" width="68" height="68" style="width:100%;height:100%;object-fit:contain;display:block"></div><div class='brandcopy'><h1>OnePoint <span>Duty</span></h1><p>Work Smart · Calculate Easy · Plan Better</p></div></div></header>
 <div class="wrap">
   <div class="hdr">
     <div>
       <span class="hdr-tag">KUWAIT SICK LEAVE ESTIMATE</span>
-      <h1>Gulf Duty &amp; Salary Pro</h1>
+      <h1>OnePoint Duty</h1>
       <p>8h Normal &bull; 1.25x OT &bull; 1.5x Friday &bull; 2.0x Holiday</p>
     </div>
     <div class="badge"><span>NET PAY</span><b id="topSal">0.000 KD</b></div>
@@ -605,7 +605,7 @@ body.has-app-nav{padding-bottom:72px!important}
 </div>
 <div class="share-modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle" onclick="if(event.target===this)closeSharePanel()">
   <div class="share-panel">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 class="share-title" id="shareTitle">Share Gulf Duty &amp; Salary Pro</h2><button class="share-action" type="button" onclick="closeSharePanel()" aria-label="Close">✕</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 class="share-title" id="shareTitle">Share OnePoint Duty</h2><button class="share-action" type="button" onclick="closeSharePanel()" aria-label="Close">✕</button></div>
     <p class="share-desc">The shared link and QR code open the common app page. From there, users can open the web app or download the Android APK.</p>
     <div class="qr-box"><div id="appQr" aria-label="QR code for app link"></div></div>
     <div class="share-actions">
@@ -847,7 +847,7 @@ window.addEventListener('appinstalled',()=>{
 });
 window.installGulfApp=async function(){
   if(!gulfInstallPrompt){
-    alert('Chrome ⋮ → Add to Home screen / Install app चुनें। फिर Home screen से Gulf Salary Pro खोलें।');
+    alert('Chrome ⋮ → Add to Home screen / Install app चुनें। फिर Home screen से OnePoint Duty खोलें।');
     return;
   }
   gulfInstallPrompt.prompt();
@@ -908,7 +908,7 @@ async function copyAppLink(){
   }catch(e){window.prompt('Copy this app link:',APP_BROWSER_URL);}
 }
 async function shareAppLink(){
-  const shareData={title:'Gulf Duty & Salary App',text:'Gulf Duty & Salary App — open the web app in your browser or use the Download Android APK option on the app page:',url:APP_BROWSER_URL};
+  const shareData={title:'OnePoint Duty',text:'OnePoint Duty — open the app in your browser or download the Android app:',url:APP_BROWSER_URL};
   try{
     if(navigator.share){await navigator.share(shareData);}
     else if(navigator.clipboard && navigator.clipboard.writeText){await navigator.clipboard.writeText(APP_BROWSER_URL);alert('App link copied. Ab WhatsApp ya kisi app mein paste kar dein.');}
@@ -916,7 +916,7 @@ async function shareAppLink(){
   }catch(e){if(e.name!=='AbortError')window.prompt('Copy this app link:',APP_BROWSER_URL);}
 }
 async function shareApkLink(){
-  const shareData={title:'Gulf Duty & Salary App — Android APK',text:'Download the Gulf Duty & Salary Android APK directly:',url:APP_APK_URL};
+  const shareData={title:'OnePoint Duty — Android APK',text:'Download the OnePoint Duty Android app:',url:APP_APK_URL};
   try{
     if(navigator.share){await navigator.share(shareData);}
     else if(navigator.clipboard && navigator.clipboard.writeText){await navigator.clipboard.writeText(APP_APK_URL);alert('Direct APK link copied. Ab WhatsApp ya kisi app mein paste kar dein.');}
@@ -948,7 +948,7 @@ async function shareQrImage(){
     const file=new File([blob],'Gulf-Duty-Salary-App-QR.png',{type:'image/png'});
     try{
       if(navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
-        await navigator.share({title:'Gulf Duty & Salary App QR Code',text:'Scan this QR code to open Gulf Duty & Salary App.',files:[file]});
+        await navigator.share({title:'OnePoint Duty QR Code',text:'Scan this QR code to open OnePoint Duty.',files:[file]});
       }else{
         downloadQrImage();
         alert('QR image download ho gayi. Ab Gallery se WhatsApp ya kisi aur app par share kar dein.');
@@ -959,7 +959,7 @@ async function shareQrImage(){
 
 function openFeedbackWhatsApp(){
   const message =
-    'Hello, I have feedback about Gulf Duty & Salary Pro.\\n\\n' +
+    'Hello, I have feedback about OnePoint Duty.\\n\\n' +
     'Feedback type: Calculation Error / Suggestion / Other\\n\\n' +
     'Details:';
   const url = 'https://wa.me/96556594786?text=' + encodeURIComponent(message);
@@ -979,7 +979,7 @@ function printDocument(title,bodyHtml){
   if(!win){alert('Print window open nahi hui. Browser settings mein pop-ups allow karke dobara try karein.');return;}
   win.document.open();
   const qrDataUrl = getPrintQrDataUrl();
-  const qrHtml = `<section class="qr-final"><div class="ad-tag-print">ADVERTISEMENT</div><h2>📲 Gulf Duty &amp; Salary Pro — Download the App</h2><p><b>Scan this QR code to download the Android app</b></p>${qrDataUrl ? `<img src="${qrDataUrl}" alt="QR code to download Gulf Salary Android app" width="170" height="170">` : `<p>QR code could not be generated offline. Use the APK link below.</p>`}<p><a class="download-btn" href="${APP_APK_URL}">⬇ Download Android APK</a></p><p><b>Web App:</b> <a href="${APP_BROWSER_URL}">${APP_BROWSER_URL}</a></p><p class="ad-copy">Gulf Duty &amp; Salary Pro — Work • Attendance • OT • Salary</p></section>`;
+  const qrHtml = `<section class="qr-final"><div class="ad-tag-print">ADVERTISEMENT</div><h2>📲 OnePoint Duty — Download the App</h2><p><b>Scan this QR code to download the Android app</b></p>${qrDataUrl ? `<img src="${qrDataUrl}" alt="QR code to download OnePoint Duty Android app" width="170" height="170">` : `<p>QR code could not be generated offline. Use the APK link below.</p>`}<p><a class="download-btn" href="${APP_APK_URL}">⬇ Download Android APK</a></p><p><b>Web App:</b> <a href="${APP_BROWSER_URL}">${APP_BROWSER_URL}</a></p><p class="ad-copy">OnePoint Duty — Work • Attendance • OT • Salary</p></section>`;
   win.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escPrint(title)}</title>
   <style>
   @page{size:A4 portrait;margin:10mm}
@@ -1015,7 +1015,7 @@ function printDocument(title,bodyHtml){
   .qr-final h2{font-size:11px;font-weight:900;margin:3px 0}.qr-final img{display:block;margin:5px auto;width:100px;height:100px}.qr-final p{overflow-wrap:anywhere;line-height:1.25;margin:3px 0}.qr-final a{color:#111827;text-decoration:underline}.qr-final .download-btn{display:inline-block;background:#0b1f42;color:#fff;padding:5px 9px;border-radius:5px;text-decoration:none;font-weight:900}.qr-final .ad-copy{font-weight:800;color:#0b1f42;margin-bottom:0}
   .actions{margin-bottom:10px}.actions button{padding:9px 14px;margin-right:8px}
   </style></head><body><div class="actions"><button onclick="window.print()">Print / Save PDF</button><button onclick="window.close()">Close</button></div>${bodyHtml}
-  <div class="foot">Generated by Gulf Duty &amp; Salary App. Please verify entries before payroll processing.</div>${qrHtml}
+  <div class="foot">Generated by OnePoint Duty. Please verify entries before payroll processing.</div>${qrHtml}
   <script>window.onload=()=>setTimeout(()=>{try{window.focus()}catch(e){}},250);<\/script>
 
 
