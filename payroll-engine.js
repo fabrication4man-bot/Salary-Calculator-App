@@ -124,6 +124,13 @@
     return next;
   }
   function daysBetween(a,b){return Math.max(0,Math.round((b-a)/86400000));}
+  function serviceYearsBetween(start,end){
+    if(end<=start)return 0;
+    let completed=0,cursor=new Date(start);
+    while(true){const next=addServiceYear(cursor);if(next<=end){completed++;cursor=next;}else break;}
+    const next=addServiceYear(cursor),part=daysBetween(cursor,end)/Math.max(1,daysBetween(cursor,next));
+    return completed+part;
+  }
   function calculateAnnualLeave(input){
     const country=input.currency||'KWD';
     if(!['KWD','SAR','AED','QAR','OMR','BHD'].includes(country))return {supported:false,eligible:false,accrued:0,available:0,reason:'unsupported-country'};
@@ -216,7 +223,7 @@
     const reason=input.reason||'employer',law=input.employmentLaw||'private-sector';
     if(!join)return {supported:false,amount:0,reason:'joining-date-required',serviceYears:0};
     if(end<join)return {supported:true,amount:0,reason:'end-date-before-joining-date',serviceYears:0};
-    const days=daysBetween(join,end),years=days/365.2425;
+    const days=daysBetween(join,end),years=serviceYearsBetween(join,end);
     const monthlyWage=basic+allow;
     let wage=basic,raw=0,note='',eligible=true,multiplier=1;
     const tiered=(rate1,limit,rate2,base)=>base*(Math.min(years,limit)*rate1/30+Math.max(0,years-limit)*rate2/30);
@@ -258,12 +265,12 @@
     }else if(country==='BHD'){
       wage=monthlyWage;
       const legacyDays=Math.min(days,daysBetween(join,parseISODate('2024-03-01')||end));
-      const legacyYears=legacyDays/365.2425;
+      const legacyEnd=legacyDays===days?end:new Date(join.getTime()+legacyDays*86400000);\n      const legacyYears=serviceYearsBetween(join,legacyEnd);
       const legacy=tiered(15,3,30,wage);
       const legacyPart=legacyDays===days?legacy: (wage*(Math.min(legacyYears,3)*0.5+Math.max(0,legacyYears-3)));
       const sioStart=parseISODate('2024-03-01'),sioDays=sioStart&&end>sioStart?daysBetween(join>sioStart?join:sioStart,end):0;
-      const sioYears=sioDays/365.2425;
-      const serviceAtStart=sioStart&&join<sioStart?daysBetween(join,sioStart)/365.2425:0;
+      const sioStartDate=join>sioStart?join:sioStart;\n      const sioYears=sioStart&&end>sioStart?serviceYearsBetween(sioStartDate,end):0;
+      const serviceAtStart=sioStart&&join<sioStart?serviceYearsBetween(join,sioStart):0;
       const sioPart=wage*(Math.min(sioYears,Math.max(0,3-serviceAtStart))*0.5+Math.max(0,sioYears-Math.max(0,3-serviceAtStart)));
       raw=legacyPart+sioPart;
       note='Bahrain estimate: pre-1 Mar 2024 employer indemnity plus post-1 Mar 2024 SIO-funded benefit. Actual SIO balance depends on registered wages and contributions paid.';
