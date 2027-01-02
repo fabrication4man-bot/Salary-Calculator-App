@@ -293,8 +293,16 @@
       run('Oman 1 year uses basic wage', {currency:'OMR',joiningDate:'2025-01-01',endDate:'2026-01-01',basic:3000,allowance:1000},3000),
       run('Invalid end date is rejected rather than replaced with today', {currency:'KWD',joiningDate:'2025-01-01',endDate:'2026-02-30',basic:260},0,a=>a.reason==='invalid-end-date'&&a.supported===false),
       run('End date before joining date returns zero', {currency:'KWD',joiningDate:'2026-01-01',endDate:'2025-01-01',basic:260},0,a=>a.reason==='end-date-before-joining-date'&&a.amount===0),
-      run('Unknown country is not calculated', {currency:'USD',joiningDate:'2025-01-01',endDate:'2026-01-01',basic:260},0,a=>a.reason==='unsupported-country'&&a.supported===false)
-    ];
+      run('Unknown country is not calculated', {currency:'USD',joiningDate:'2025-01-01',endDate:'2026-01-01',basic:260},0,a=>a.reason==='unsupported-country'&&a.supported===false),
+      run('Kuwait oil sector resignation exactly 2 years has no statutory gratuity', {currency:'KWD',employmentLaw:'oil-sector',joiningDate:'2024-01-01',endDate:'2026-01-01',basic:300,reason:'resignation'},0),
+      run('Kuwait oil sector resignation 3 years receives half gratuity', {currency:'KWD',employmentLaw:'oil-sector',joiningDate:'2023-01-01',endDate:'2026-01-01',basic:300,reason:'resignation'},1800),
+      run('Kuwait oil sector resignation exactly 5 years receives three quarters', {currency:'KWD',employmentLaw:'oil-sector',joiningDate:'2021-01-01',endDate:'2026-01-01',basic:300,reason:'resignation'},11250),
+      run('Kuwait oil sector resignation exactly 10 years receives full gratuity', {currency:'KWD',employmentLaw:'oil-sector',joiningDate:'2016-01-01',endDate:'2026-01-01',basic:300,reason:'resignation'},52500),
+      run('Bahrain pre-March 2024 one year accrues half-month wage', {currency:'BHD',joiningDate:'2023-03-01',endDate:'2024-03-01',basic:3000},1500),
+      run('Bahrain post-March 2024 first year accrues half-month wage', {currency:'BHD',joiningDate:'2024-03-01',endDate:'2025-03-01',basic:3000},1500),
+      run('Bahrain transition: one legacy year plus one SIO year', {currency:'BHD',joiningDate:'2023-03-01',endDate:'2025-03-01',basic:3000},3000),
+      run('Bahrain transition after three legacy years uses full wage rate for later year', {currency:'BHD',joiningDate:'2020-03-01',endDate:'2025-03-01',basic:3000},10500),
+      run('One completed service year uses anniversary duration', {currency:'SAR',joiningDate:'2024-02-29',endDate:'2025-02-28',basic:3000},1500)    ];
     return {passed:tests.every(t=>t.passed),tests};
   }
   root.GulfPayrollEngine={version:VERSION,calculateMonth,runSelfTests,sickTierFraction,runSickLeaveTests,calculateAnnualLeave,runAnnualLeaveTests,calculateEndOfService,runEndOfServiceTests};
