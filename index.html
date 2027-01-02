@@ -636,7 +636,8 @@ body.has-app-nav{padding-bottom:72px!important}
 <script src="./payroll-engine.js"></script>
 <script>
 let dt=new Date(),y=dt.getFullYear(),m=dt.getMonth(),selKey=null,tSt='present',qMode='edit';
-let db=JSON.parse(localStorage.getItem('gulf_att_v5')||'{}');
+let db={};
+try{const savedAttendance=JSON.parse(localStorage.getItem('gulf_att_v5')||'{}');if(savedAttendance&&typeof savedAttendance==='object'&&!Array.isArray(savedAttendance))db=savedAttendance;}catch(e){console.warn('Attendance storage is unreadable; attempting backup recovery.',e);}
 (function(){
   const repairKey='gulf_attendance_unmarked_jan1_2027_v1';
   if(localStorage.getItem(repairKey)==='done')return;
@@ -657,7 +658,8 @@ let db=JSON.parse(localStorage.getItem('gulf_att_v5')||'{}');
   if(changed)localStorage.setItem('gulf_att_v5',JSON.stringify(db));
   localStorage.setItem(repairKey,'done');
 })();
-let workNotes=JSON.parse(localStorage.getItem('gulf_work_notes_v1')||'{}');
+let workNotes={};
+try{const savedNotes=JSON.parse(localStorage.getItem('gulf_work_notes_v1')||'{}');if(savedNotes&&typeof savedNotes==='object'&&!Array.isArray(savedNotes))workNotes=savedNotes;}catch(e){console.warn('Work-notes storage is unreadable; attempting backup recovery.',e);}
 const newNoteDateEl=document.getElementById('newNoteDate');if(newNoteDateEl){const now=new Date();newNoteDateEl.value=now.toISOString().slice(0,10);}
 let activeNoteDate=null,activeNoteId=null;
 function persistWorkNotes(){localStorage.setItem('gulf_work_notes_v1',JSON.stringify(workNotes));}
@@ -717,7 +719,8 @@ function renderNotesSummary(){
   }).join('');
 }
 
-let cfg=JSON.parse(localStorage.getItem('gulf_cfg_v5')||'{"basic":0,"allow":0,"base":26,"mode":"earned","currency":"KWD"}');
+let cfg={basic:0,allow:0,base:26,mode:'earned',currency:'KWD'};
+try{const savedCfg=JSON.parse(localStorage.getItem('gulf_cfg_v5')||'null');if(savedCfg&&typeof savedCfg==='object'&&!Array.isArray(savedCfg))cfg={...cfg,...savedCfg};}catch(e){console.warn('Salary settings are unreadable; defaults loaded.',e);}
 // One-time migration: remove the old demo default (210 KD) so the user enters their own salary.
 if(!localStorage.getItem('gulf_cfg_zero_default_v1')){if(Number(cfg.basic)===210){cfg.basic=0;}localStorage.setItem('gulf_cfg_zero_default_v1','1');localStorage.setItem('gulf_cfg_v5',JSON.stringify(cfg));}
 cfg.currency=cfg.currency||'KWD';
@@ -877,7 +880,7 @@ function saveAdvancedEmploymentRules(){
   old.kuwaitEmploymentLaw=document.getElementById('settingsKuwaitLaw')?.value||'private-sector';
   old.kuwaitOilPayBasis=document.getElementById('settingsOilPayBasis')?.value||'monthly';
   saveJsonKey(APP_PROFILE_KEY,old);
-  updateVacationTotals();
+  if(typeof updateVacationTotals==='function')updateVacationTotals();
   alert('Advanced employment rules saved.');
 }
 function openSharePanel(){
