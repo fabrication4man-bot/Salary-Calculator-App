@@ -1,8 +1,8 @@
 {
   "id": "/Salary-Calculator-App/",
-  "name": "Gulf Duty & Salary Pro",
-  "short_name": "Gulf Salary Pro",
-  "description": "Gulf duty, salary, attendance, overtime, sick leave and worldwide currency conversion.",
+  "name": "OnePoint Duty",
+  "short_name": "OnePoint",
+  "description": "OnePoint Duty helps Gulf workers manage duty, salary, attendance, overtime, leave and currency conversion.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "./",
