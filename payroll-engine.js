@@ -36,6 +36,9 @@
   }
   function calculateMonth(input){
     const cfg=input.cfg||{}, db=input.db||{}, year=Number(input.year), month=Number(input.month);
+    if(!Number.isInteger(year)||year<1900||year>9999||!Number.isInteger(month)||month<0||month>11){
+      return {version:VERSION,error:true,errorCode:'invalid-period',year,month,totalDays:0,currency:(cfg.currency||'KWD'),hasEntries:false,net:0,rows:[]};
+    }
     const totalDays=new Date(year,month+1,0).getDate();
     const basic=Math.max(0,Number(cfg.basic)||0), allowance=Math.max(0,Number(cfg.allow)||0);
     const currency=cfg.currency||'KWD', dailyRate=basic/26, hourlyRate=dailyRate/8;
@@ -44,8 +47,9 @@
     const rows=[];
     for(let day=1;day<=totalDays;day++){
       const key=year+'-'+(month+1)+'-'+day;
-      const record=db[key]||{status:(input.defaultStatus?input.defaultStatus(year,month,day):'none'),hours:0};
-      const status=record.status||'none';
+      const storedRecord=db[key];
+      const record=storedRecord&&typeof storedRecord==='object'&&!Array.isArray(storedRecord)?storedRecord:{status:(input.defaultStatus?input.defaultStatus(year,month,day):'none'),hours:0};
+      const status=typeof record.status==='string'?record.status:'none';
       const rawHours=Number(record.hours||0), hours=Number.isFinite(rawHours)?Math.max(0,rawHours):0;
       if(status!=='none')hasEntries=true;
       if(status==='present'){presentDays++;normalOT+=hours;}
@@ -101,7 +105,10 @@
       ...Object.fromEntries(Array.from({length:26},(_,i)=>['2026-1-'+(i+1),{status:'present',hours:0}])),
       '2026-1-27':{status:'present',hours:38},
       '2026-1-28':{status:'friday',hours:30}
-    },375.625));
+    },375.625),
+      (()=>{const r=calculateMonth({cfg,db:{'2026-1-1':null},year:2026,month:0});return {name:'null attendance record is safely treated as blank',passed:r.error!==true&&r.hasEntries===false&&r.net===0,actual:{error:r.error,hasEntries:r.hasEntries,net:r.net},expected:{error:false,hasEntries:false,net:0}};})(),
+      (()=>{const r=calculateMonth({cfg,db:{},year:2026,month:12});return {name:'invalid month returns structured error',passed:r.error===true&&r.errorCode==='invalid-period'&&r.totalDays===0,actual:{error:r.error,errorCode:r.errorCode,totalDays:r.totalDays},expected:{error:true,errorCode:'invalid-period',totalDays:0}};})(),
+      (()=>{const r=calculateMonth({cfg,db:{},year:NaN,month:0});return {name:'invalid year returns structured error',passed:r.error===true&&r.errorCode==='invalid-period',actual:{error:r.error,errorCode:r.errorCode},expected:{error:true,errorCode:'invalid-period'}};})());
     return {passed:tests.every(t=>t.passed),tests};
   }
 
