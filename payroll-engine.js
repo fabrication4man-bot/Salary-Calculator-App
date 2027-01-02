@@ -265,11 +265,13 @@
     }else if(country==='BHD'){
       wage=monthlyWage;
       const legacyDays=Math.min(days,daysBetween(join,parseISODate('2024-03-01')||end));
-      const legacyEnd=legacyDays===days?end:new Date(join.getTime()+legacyDays*86400000);\n      const legacyYears=serviceYearsBetween(join,legacyEnd);
+      const legacyEnd=legacyDays===days?end:new Date(join.getTime()+legacyDays*86400000);
+      const legacyYears=serviceYearsBetween(join,legacyEnd);
       const legacy=tiered(15,3,30,wage);
       const legacyPart=legacyDays===days?legacy: (wage*(Math.min(legacyYears,3)*0.5+Math.max(0,legacyYears-3)));
       const sioStart=parseISODate('2024-03-01'),sioDays=sioStart&&end>sioStart?daysBetween(join>sioStart?join:sioStart,end):0;
-      const sioStartDate=join>sioStart?join:sioStart;\n      const sioYears=sioStart&&end>sioStart?serviceYearsBetween(sioStartDate,end):0;
+      const sioStartDate=join>sioStart?join:sioStart;
+      const sioYears=sioStart&&end>sioStart?serviceYearsBetween(sioStartDate,end):0;
       const serviceAtStart=sioStart&&join<sioStart?serviceYearsBetween(join,sioStart):0;
       const sioPart=wage*(Math.min(sioYears,Math.max(0,3-serviceAtStart))*0.5+Math.max(0,sioYears-Math.max(0,3-serviceAtStart)));
       raw=legacyPart+sioPart;
