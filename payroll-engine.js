@@ -189,7 +189,8 @@
           note='Kuwait Oil Sector Law No. 28/1969, Article 18; resignation tiers applied.';
         }else note='Kuwait Oil Sector Law No. 28/1969, Article 18; full entitlement assumed for employer termination / fixed-term expiry.';
       }else{
-        raw=tiered(15,5,30,wage*30/26);
+        // Article 51(b): first five years use 15 working days at monthly wage / 26; each later year is one full monthly wage.
+        raw=wage*(Math.min(years,5)*15/26+Math.max(0,years-5));
         // Article 51(b): monthly-paid private-sector indemnity is capped at 1.5 years (18 months) of wage.
         raw=Math.min(raw,monthlyWage*18);
         if(reason==='resignation'){
