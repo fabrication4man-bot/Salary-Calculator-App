@@ -1617,17 +1617,35 @@ async function loadFxRate(){
     const file=event.target.files&&event.target.files[0];if(!file)return;
     const reader=new FileReader();
     reader.onload=async function(){
+      const allowedKey=k=>typeof k==='string'&&(k.startsWith('gulf_')||k.startsWith('gulf-'))&&k!==snapshotKey;
       try{
+        if(file.size>10*1024*1024)throw new Error('Backup file is larger than 10 MB');
         const data=JSON.parse(String(reader.result||''));
-        if(data.format!=='gulf-duty-salary-backup'||!data.items||typeof data.items!=='object')throw new Error('Invalid backup');
-        if(!confirm('Restore this backup? The app will first save your CURRENT data as an automatic backup, then restore the selected file.')){event.target.value='';return;}
-        await window.gulfSaveSnapshot(false);
-        for(const k of Object.keys(data.items))if((k.startsWith('gulf_')||k.startsWith('gulf-'))&&typeof data.items[k]==='string')localStorage.setItem(k,data.items[k]);
-        await window.gulfSaveSnapshot(false);
-        alert('Backup restored. The app will reload now.');location.reload();
-      }catch(e){alert('Could not restore this backup. Choose a valid Gulf Duty & Salary Pro JSON file.');}
+        if(!data||data.format!=='gulf-duty-salary-backup'||data.version!==1||!data.items||typeof data.items!=='object'||Array.isArray(data.items))throw new Error('Invalid backup format');
+        const entries=Object.entries(data.items);
+        if(!entries.length||entries.length>500)throw new Error('Invalid backup item count');
+        for(const [k,v] of entries)if(!allowedKey(k)||typeof v!=='string')throw new Error('Invalid backup item');
+        if(!confirm('Restore this backup? Your CURRENT data will first be backed up. The restore will replace matching Gulf app records.')){event.target.value='';return;}
+        const saved=await window.gulfSaveSnapshot(false);
+        if(!saved)throw new Error('Could not secure a backup of current data. Restore cancelled.');
+        const before=new Map();
+        for(const [k] of entries)before.set(k,localStorage.getItem(k));
+        try{
+          for(const [k,v] of entries)localStorage.setItem(k,v);
+          for(const [k,v] of entries)if(localStorage.getItem(k)!==v)throw new Error('Restore verification failed');
+          const restored=collect();
+          await saveIndexed(restored);
+          localStorage.setItem(snapshotKey,JSON.stringify(restored));
+        }catch(writeError){
+          for(const [k,v] of before){if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}
+          throw writeError;
+        }
+        alert('Backup restored and verified. The app will reload now.');
+        location.reload();
+      }catch(e){alert('Could not restore this backup: '+(e&&e.message?e.message:'invalid or unavailable file')+'. Your existing records were preserved where possible.');}
       event.target.value='';
     };
+    reader.onerror=function(){alert('Could not read the selected backup file.');event.target.value='';};
     reader.readAsText(file);
   };
   function schedule(){clearTimeout(timer);timer=setTimeout(()=>window.gulfSaveSnapshot(false),250);}
