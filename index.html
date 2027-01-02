@@ -1634,8 +1634,14 @@ async function loadFxRate(){
           for(const [k,v] of entries)localStorage.setItem(k,v);
           for(const [k,v] of entries)if(localStorage.getItem(k)!==v)throw new Error('Restore verification failed');
           const restored=collect();
-          await saveIndexed(restored);
-          localStorage.setItem(snapshotKey,JSON.stringify(restored));
+          const previousSnapshot=localStorage.getItem(snapshotKey);
+          try{
+            localStorage.setItem(snapshotKey,JSON.stringify(restored));
+            await saveIndexed(restored);
+          }catch(backupError){
+            if(previousSnapshot===null)localStorage.removeItem(snapshotKey);else localStorage.setItem(snapshotKey,previousSnapshot);
+            throw backupError;
+          }
         }catch(writeError){
           for(const [k,v] of before){if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}
           throw writeError;
