@@ -984,7 +984,7 @@ function escPrint(s){
 function getMonthReportData(){
   const monthNames=["January","February","March","April","May","June","July","August","September","October","November","December"];
   const payroll=window.GulfPayrollEngine.calculateMonth({cfg,db,year:y,month:m,getSickFractionForKey});
-  return {monthName:monthNames[m],year:y,totalDays:payroll.totalDays,cur:payroll.currency,dr:payroll.dailyRate,hr:payroll.hourlyRate,present:payroll.presentDays,absent:payroll.absentDays,fridays:payroll.fridayDays,sick:payroll.sickDays,normalOT:payroll.normalOT,fridayOT:payroll.fridayOT,holidayOT:payroll.holidayOT,normalPay:payroll.normalOTPay,fridayPay:payroll.fridayOTPay,holidayPay:payroll.holidayOTPay,sickDed:payroll.sickDeduction,sickEarn:payroll.sickEarned,allowance:payroll.earnedAllowance,net:payroll.net,rows:payroll.rows};
+  return {monthName:monthNames[m],year:y,totalDays:payroll.totalDays,cur:payroll.currency,dr:payroll.dailyRate,hr:payroll.hourlyRate,present:payroll.presentDays,absent:payroll.absentDays,fridays:payroll.fridayDays,sick:payroll.sickDays,holiday:payroll.holidayDays,paidBasicDays:payroll.paidBasicDays,basicPay:payroll.roundedBasicPay,absentDed:payroll.absentDeduction,normalOT:payroll.normalOT,fridayOT:payroll.fridayOT,holidayOT:payroll.holidayOT,normalPay:payroll.normalOTPay,fridayPay:payroll.fridayOTPay,holidayPay:payroll.holidayOTPay,sickDed:payroll.sickDeduction,allowance:payroll.earnedAllowance,net:payroll.net,rows:payroll.rows};
 }
 function printDocument(title,bodyHtml){
   const win=window.open('','_blank');
@@ -1090,12 +1090,13 @@ function printSalarySlip(){
     <div class="metric"><div class="label">Sick Leave Days</div><div class="value">${d.sick}</div></div>
   </div>
   <h2>Salary Breakdown</h2><table class="money"><thead><tr><th>Description</th><th>Amount (${cur})</th></tr></thead><tbody>
-  <tr><td>Basic earned (${d.present} duty days × daily rate ${d.dr.toFixed(3)})</td><td>${(d.present*d.dr).toFixed(3)}</td></tr>
+  <tr><td>Basic pay earned (including paid sick leave equivalent)</td><td>${Math.max(0,d.basicPay-d.holiday*d.dr).toFixed(3)}</td></tr>
+  <tr><td>Holiday duty basic pay</td><td>${(d.holiday*d.dr).toFixed(3)}</td></tr>
   <tr><td>Earned allowance</td><td>${d.allowance.toFixed(3)}</td></tr>
   <tr><td>Normal OT — ${d.normalOT} h × 1.25</td><td>${d.normalPay.toFixed(3)}</td></tr>
   <tr><td>Friday duty OT — ${d.fridayOT} h × 1.50</td><td>${d.fridayPay.toFixed(3)}</td></tr>
   <tr><td>Holiday duty OT — ${d.holidayOT} h × 2.00</td><td>${d.holidayPay.toFixed(3)}</td></tr>
-  <tr><td>Sick leave pay earned</td><td>${d.sickEarn.toFixed(3)}</td></tr>
+  <tr><td>Absent deduction (${d.absent} days)</td><td>-${d.absentDed.toFixed(3)}</td></tr>
   <tr><td>Sick leave deduction estimate</td><td>-${d.sickDed.toFixed(3)}</td></tr>
   <tr class="total"><td>NET SALARY</td><td>${d.net.toFixed(3)} ${cur}</td></tr>
   </tbody></table><p><b>Daily rate:</b> ${d.dr.toFixed(3)} ${cur} &nbsp; | &nbsp; <b>Hourly rate:</b> ${d.hr.toFixed(3)} ${cur}</p>`;
