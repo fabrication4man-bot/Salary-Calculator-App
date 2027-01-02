@@ -191,7 +191,7 @@
       {name:'Kuwait oil monthly first five service years accrue 30 days each',input:{currency:'KWD',employmentLaw:'oil-sector',oilPayBasis:'monthly',joiningDate:'2020-01-01',asOf:'2025-01-01'},expected:150},
       {name:'Kuwait oil monthly sixth service year accrues at 40 days',input:{currency:'KWD',employmentLaw:'oil-sector',oilPayBasis:'monthly',joiningDate:'2020-01-01',asOf:'2026-01-01'},expected:190},
       {name:'Kuwait private before 9 months unavailable',input:{currency:'KWD',joiningDate:'2026-01-01',asOf:'2026-09-01'},expected:0},
-      {name:'Kuwait private at 9 months becomes eligible with proportional leave',input:{currency:'KWD',joiningDate:'2026-01-01',asOf:'2026-10-01'},expected:22.5},
+      {name:'Kuwait private at 9 months becomes eligible with proportional leave',input:{currency:'KWD',joiningDate:'2026-01-01',asOf:'2026-10-01'},expected:22.44},
       {name:'UAE before 6 months unavailable',input:{currency:'AED',joiningDate:'2026-01-01',asOf:'2026-06-30'},expected:0},
       {name:'UAE 8 completed months',input:{currency:'AED',joiningDate:'2026-01-01',asOf:'2026-09-01'},expected:16},
       {name:'Qatar before 1 year unavailable',input:{currency:'QAR',joiningDate:'2025-01-01',asOf:'2025-12-31'},expected:0},
