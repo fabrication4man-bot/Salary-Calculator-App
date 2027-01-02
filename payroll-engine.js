@@ -210,7 +210,8 @@
   }
 
   function calculateEndOfService(input){
-    const country=input.currency||'KWD',join=parseISODate(input.joiningDate),end=parseISODate(input.endDate)||new Date();
+    const country=input.currency||'KWD',join=parseISODate(input.joiningDate),end=input.endDate?parseISODate(input.endDate):new Date();
+    if(input.endDate&&!end)return {supported:false,amount:0,reason:'invalid-end-date',serviceYears:0};
     const basic=Math.max(0,Number(input.basic)||0),allow=Math.max(0,Number(input.allowance)||0);
     const reason=input.reason||'employer',law=input.employmentLaw||'private-sector';
     if(!join)return {supported:false,amount:0,reason:'joining-date-required',serviceYears:0};
@@ -270,5 +271,22 @@
     const amount=Math.max(0,raw*multiplier);
     return {supported:true,eligible,amount:Math.round(amount*1000)/1000,rawAmount:Math.round(raw*1000)/1000,serviceYears:Math.round(years*10000)/10000,wageBasis:wage,multiplier,note,reason:reason};
   }
-  root.GulfPayrollEngine={version:VERSION,calculateMonth,runSelfTests,sickTierFraction,runSickLeaveTests,calculateAnnualLeave,runAnnualLeaveTests,calculateEndOfService};
+  function runEndOfServiceTests(){
+    const run=(name,input,expected,check)=>{const actual=calculateEndOfService(input);return {name,passed:check?check(actual):Math.abs(actual.amount-expected)<0.000001,actual:actual.amount,expected,reason:actual.reason};};
+    const tests=[
+      run('Kuwait private 1 year employer termination', {currency:'KWD',joiningDate:'2025-01-01',endDate:'2026-01-01',basic:260,allowance:0,reason:'employer'},150),
+      run('Kuwait private resignation before 3 years gives zero', {currency:'KWD',joiningDate:'2024-01-01',endDate:'2026-01-01',basic:260,allowance:0,reason:'resignation'},0),
+      run('Saudi 1 year full award', {currency:'SAR',joiningDate:'2025-01-01',endDate:'2026-01-01',basic:3000,allowance:0,reason:'employer'},1500),
+      run('Saudi resignation after 2 years receives one-third', {currency:'SAR',joiningDate:'2024-01-01',endDate:'2026-01-01',basic:3000,allowance:0,reason:'resignation'},1000),
+      run('UAE below 1 year gives zero', {currency:'AED',joiningDate:'2025-01-01',endDate:'2025-12-31',basic:3000,allowance:1000},0),
+      run('UAE 1 year uses basic wage only', {currency:'AED',joiningDate:'2025-01-01',endDate:'2026-01-01',basic:3000,allowance:1000},2100),
+      run('Qatar 1 year minimum three weeks basic wage', {currency:'QAR',joiningDate:'2025-01-01',endDate:'2026-01-01',basic:3000,allowance:1000},2100),
+      run('Oman 1 year uses basic wage', {currency:'OMR',joiningDate:'2025-01-01',endDate:'2026-01-01',basic:3000,allowance:1000},3000),
+      run('Invalid end date is rejected rather than replaced with today', {currency:'KWD',joiningDate:'2025-01-01',endDate:'2026-02-30',basic:260},0,a=>a.reason==='invalid-end-date'&&a.supported===false),
+      run('End date before joining date returns zero', {currency:'KWD',joiningDate:'2026-01-01',endDate:'2025-01-01',basic:260},0,a=>a.reason==='end-date-before-joining-date'&&a.amount===0),
+      run('Unknown country is not calculated', {currency:'USD',joiningDate:'2025-01-01',endDate:'2026-01-01',basic:260},0,a=>a.reason==='unsupported-country'&&a.supported===false)
+    ];
+    return {passed:tests.every(t=>t.passed),tests};
+  }
+  root.GulfPayrollEngine={version:VERSION,calculateMonth,runSelfTests,sickTierFraction,runSickLeaveTests,calculateAnnualLeave,runAnnualLeaveTests,calculateEndOfService,runEndOfServiceTests};
 })(window);
