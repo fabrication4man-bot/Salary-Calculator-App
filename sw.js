@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'gulf-salary-app-v2027-01-02-65';
+const CACHE_NAME = 'onepoint-duty-v2027-01-02-66';
 
 const APP_FILES = [
   './',
@@ -22,7 +22,8 @@ self.addEventListener('activate', event => {
     caches.keys().then(keys =>
       Promise.all(
         keys
-          .filter(key => key.startsWith('gulf-salary-app-') &&
+          .filter(key => (key.startsWith('gulf-salary-app-') ||
+                          key.startsWith('onepoint-duty-')) &&
                          key !== CACHE_NAME)
           .map(key => caches.delete(key))
       )
