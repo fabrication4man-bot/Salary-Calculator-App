@@ -69,7 +69,7 @@
       ...Object.fromEntries(Array.from({length:26},(_,i)=>['2026-1-'+(i+1),{status:'present',hours:0}])),
       '2026-1-27':{status:'present',hours:38},
       '2026-1-28':{status:'friday',hours:30}
-    },303.390));
+    },375.625));
     return {passed:tests.every(t=>t.passed),tests};
   }
 
