@@ -37,9 +37,9 @@ body{margin:0;padding:12px;background:#f1f5f9;color:#0f172a}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .inp label{display:block;font-size:.72rem;font-weight:700;color:#64748b;margin-bottom:4px}
 .inp input,.inp select{width:100%;padding:8px;border:1.5px solid #cbd5e1;border-radius:10px;font-weight:800;font-size:.9rem;background:#fff;color:#0f172a}
-.qbar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
-.qbtn{min-width:0;min-height:42px;padding:4px 1px;border-radius:8px;border:1.5px solid #e2e8f0;background:#f8fafc;font-size:clamp(.48rem,1.8vw,.62rem);font-weight:800;cursor:pointer;text-align:center;color:#334155;line-height:1.05;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;white-space:nowrap}
-.qbtn .qicon{font-size:.65rem;line-height:1;font-weight:700;opacity:.9}
+.qbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.qbtn{min-width:0;min-height:48px;padding:6px 3px;border-radius:9px;border:1.5px solid #e2e8f0;background:#f8fafc;font-size:.68rem;font-weight:800;cursor:pointer;text-align:center;color:#334155;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
+.qbtn .qicon{font-size:.72rem;line-height:1;font-weight:700;opacity:.9}
 .qbtn small{display:none}
 .qbtn.act-edit{background:#0b1f42;color:#fff;border-color:#e3ad35}
 .qbtn.act-present{background:#16a34a;color:#fff;border-color:#16a34a}
@@ -484,13 +484,13 @@ body.has-app-nav{padding-bottom:72px!important}
   <div class="card">
     <div class="sec-hdr"><span class="sec-title">2. Attendance Marking Mode</span><span class="rate-pill" id="modeBadge" style="background:#eff6ff;color:#1d4ed8">Detailed OT Mode</span></div>
     <div class="qbar">
-      <button class="qbtn act-edit" id="m-edit" onclick="setMode('edit')"><span class="qicon">&#9998;</span>OT</button>
-      <button class="qbtn" id="m-present" onclick="setMode('present')"><span class="qicon">&#10004;</span>P</button>
-      <button class="qbtn" id="m-absent" onclick="setMode('absent')"><span class="qicon">&#10006;</span>A</button>
-      <button class="qbtn" id="m-friday" onclick="setMode('friday')"><span class="qicon">&#9728;</span>Fri</button>
-      <button class="qbtn" id="m-sick" onclick="setMode('sick')"><span class="qicon">&#10084;</span>SL</button>
-      <button class="qbtn" id="m-holiday" onclick="setMode('holiday')"><span class="qicon">&#9733;</span>Hol</button>
-      <button class="qbtn" id="m-none" onclick="setMode('none')"><span class="qicon">&#9003;</span>Clr</button>
+      <button class="qbtn act-edit" id="m-edit" onclick="setMode('edit')"><span class="qicon">&#9998;</span> OT / Edit</button>
+      <button class="qbtn" id="m-present" onclick="setMode('present')"><span class="qicon">&#10004;</span> Present</button>
+      <button class="qbtn" id="m-absent" onclick="setMode('absent')"><span class="qicon">&#10006;</span> Absent</button>
+      <button class="qbtn" id="m-friday" onclick="setMode('friday')"><span class="qicon">&#9728;</span> Friday</button>
+      <button class="qbtn" id="m-sick" onclick="setMode('sick')"><span class="qicon">&#10084;</span> Sick Leave</button>
+      <button class="qbtn" id="m-holiday" onclick="setMode('holiday')"><span class="qicon">&#9733;</span> Holiday</button>
+      <button class="qbtn" id="m-none" onclick="setMode('none')"><span class="qicon">&#9003;</span> Clear</button>
     </div>
   </div>
   <div class="card">
