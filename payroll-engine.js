@@ -86,7 +86,9 @@
   }
   function daysBetween(a,b){return Math.max(0,Math.round((b-a)/86400000));}
   function calculateAnnualLeave(input){
-    const country=input.currency||'KWD',join=parseISODate(input.joiningDate),asOf=parseISODate(input.asOf)||new Date();
+    const country=input.currency||'KWD';
+    if(!['KWD','SAR','AED','QAR','OMR','BHD'].includes(country))return {supported:false,eligible:false,accrued:0,available:0,reason:'unsupported-country'};
+    const join=parseISODate(input.joiningDate),asOf=parseISODate(input.asOf)||new Date();
     if(!join)return {supported:false,eligible:false,accrued:0,available:0,reason:'joining-date-required'};
     if(asOf<join)return {supported:true,eligible:false,accrued:0,available:0,reason:'joining-date-in-future'};
     const elapsed=daysBetween(join,asOf);
@@ -154,9 +156,10 @@
       {name:'Kuwait oil monthly before 1 year unavailable',input:{currency:'KWD',employmentLaw:'oil-sector',oilPayBasis:'monthly',joiningDate:'2025-01-01',asOf:'2025-12-31'},expected:0},
       {name:'Kuwait oil monthly at 1 year earns 30 days',input:{currency:'KWD',employmentLaw:'oil-sector',oilPayBasis:'monthly',joiningDate:'2025-01-01',asOf:'2026-01-01'},expected:30},
       {name:'Kuwait oil other wage at 1 year earns 21 days',input:{currency:'KWD',employmentLaw:'oil-sector',oilPayBasis:'other',joiningDate:'2025-01-01',asOf:'2026-01-01'},expected:21},
-      {name:'Kuwait oil monthly after 5 years starts 40-day tier',input:{currency:'KWD',employmentLaw:'oil-sector',oilPayBasis:'monthly',joiningDate:'2020-01-01',asOf:'2025-01-01'},expected:150},
+      {name:'Kuwait oil monthly first five service years accrue 30 days each',input:{currency:'KWD',employmentLaw:'oil-sector',oilPayBasis:'monthly',joiningDate:'2020-01-01',asOf:'2025-01-01'},expected:150},
+      {name:'Kuwait oil monthly sixth service year accrues at 40 days',input:{currency:'KWD',employmentLaw:'oil-sector',oilPayBasis:'monthly',joiningDate:'2020-01-01',asOf:'2026-01-01'},expected:190},
       {name:'Kuwait before 6 months unavailable',input:{currency:'KWD',joiningDate:'2026-01-01',asOf:'2026-06-30'},expected:0},
-      {name:'Kuwait after 9 months accrues',input:{currency:'KWD',joiningDate:'2026-01-01',asOf:'2026-07-01'},expected:14.88},
+      {name:'Kuwait at six months has proportional accrued leave',input:{currency:'KWD',joiningDate:'2026-01-01',asOf:'2026-07-01'},expected:14.88},
       {name:'UAE before 6 months unavailable',input:{currency:'AED',joiningDate:'2026-01-01',asOf:'2026-06-30'},expected:0},
       {name:'UAE 8 completed months',input:{currency:'AED',joiningDate:'2026-01-01',asOf:'2026-09-01'},expected:16},
       {name:'Qatar before 1 year unavailable',input:{currency:'QAR',joiningDate:'2025-01-01',asOf:'2025-12-31'},expected:0},
@@ -187,7 +190,8 @@
         }else note='Kuwait Oil Sector Law No. 28/1969, Article 18; full entitlement assumed for employer termination / fixed-term expiry.';
       }else{
         raw=tiered(15,5,30,wage*30/26);
-        raw=Math.min(raw,monthlyWage*1.5);
+        // Article 51(b): monthly-paid private-sector indemnity is capped at 1.5 years (18 months) of wage.
+        raw=Math.min(raw,monthlyWage*18);
         if(reason==='resignation'){
           multiplier=years<3?0:years<5?0.5:years<10?2/3:1;
           note='Kuwait Private Sector Labour Law No. 6/2010, Articles 51–53; resignation reduction assumes an unlimited-term contract.';
